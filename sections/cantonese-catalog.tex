@@ -1,0 +1,36 @@
+\chapter{PGF catalog}
+
+Every \texttt{.pgf} file in \texttt{generic/cantonese/}:
+\cantoneseornamentcount{} flora corner ornaments (IDs~\cantoneseornamentidrange).
+Grids below update automatically when you run \texttt{gen-library.py} after
+copying new assets.
+
+\section{All PGF ornaments (grid)}
+
+\cantoneseornamentviewall
+
+\section{Individual PGF plates}
+
+\cantonesepgfplatesall[2.4cm]
+
+\section{Full-colour reference (source PNGs)}
+
+Traced silhouettes above; original colour art below for comparison.
+
+\cantonesefloraornamentviewall
+
+\section{Symmetry (PGF, ornament 102)}
+
+\begin{center}
+\begin{newfamily}[cantonese]
+\begin{tikzpicture}
+  \node at (0,0) {\cantoneseornament[width=2cm, color=Maroon]{102}};
+  \node at (3.5,0) {\cantoneseornament[width=2cm, color=Maroon, symmetry=v]{102}};
+  \node at (7,0) {\cantoneseornament[width=2cm, color=Maroon, symmetry=h]{102}};
+  \node at (10.5,0) {\cantoneseornament[width=2cm, color=Maroon, symmetry=c]{102}};
+\end{tikzpicture}
+\end{newfamily}
+\end{center}
+
+\noindent
+None, vertical, horizontal, and central symmetry.

@@ -1,0 +1,462 @@
+% cantoornament-flora.tex — banyan, kapok, bauhinia, lotus, chrysanthemum, lychee
+% Every figure is a circle, arc, triangle, polygon, or straight segment.
+
+% Shared kapok blossom, centred at the origin. #1 = outer radius.
+% Each petal is a teardrop: a circle for the blade, tangent triangle inward.
+\newcommand{\canto@kapokblossom}[1]{%
+  \cg@rosette{5}{0.42*#1}{%
+    \cg@fillteardrop[fill=\canto@accent, rotate=180]{0.28*#1}{0.62*#1}%
+    \cg@teardrop[rotate=180]{0.28*#1}{0.62*#1}%
+  }%
+  \cg@fillregpoly[fill=\canto@color]{5}{0.18*#1}{90}%
+  \cg@regpoly{5}{0.18*#1}{90}%
+  \foreach \cg@s in {0,...,4} {%
+    \cg@fillcircle[shift={(\cg@s*72+90:0.30*#1)}, fill=\canto@color]{0.05*#1}%
+  }%
+}
+
+% Shared bauhinia, centred at the origin. #1 = outer radius.
+\newcommand{\canto@bauhinia}[1]{%
+  \foreach \cg@s in {0,...,4} {%
+    \cg@fillcircle[shift={(\cg@s*72+90:0.42*#1)}, fill=\canto@accent]{0.28*#1}%
+    \cg@circle[shift={(\cg@s*72+90:0.42*#1)}]{0.28*#1}%
+  }%
+  \cg@rosette{5}{0}{%
+    \cg@lune[rotate=90]{0.34*#1}{0.26*#1}%
+  }%
+  \cg@star{5}{2}{0.30*#1}{90}%
+  \cg@fillcircle[fill=\canto@color]{0.10*#1}%
+}
+
+% Shared lychee: circle with an inscribed triangular tessellation.
+\newcommand{\canto@lychee}[1]{%
+  \cg@circle{0.48*#1}%
+  \cg@regpoly{3}{0.28*#1}{90}%
+  \cg@regpoly{6}{0.28*#1}{0}%
+  \cg@fillcircle[fill=\canto@accent]{0.07*#1}%
+}
+
+% ---- banyan fractal ---------------------------------------------------------
+% A root runs on, and thinner roots peel off it. The continuation
+% barely turns; the peel is shorter, thinner, and bent by a fixed
+% opening. That is the whole rule.
+% #1 generations left (integer)
+% #2 length, in motif units
+% #3 heading in degrees (0 east, 90 north, 270 down)
+% #4 thickness as a multiple of the scaled stroke
+% #5 chirality, +1 or -1
+
+\newcommand{\canto@fork}[5]{%
+  \begingroup
+  \pgfmathsetmacro{\bf@len}{#2}%
+  \pgfmathsetmacro{\bf@ang}{#3}%
+  \pgfmathsetmacro{\bf@th}{max(0.12,#4*\canto@lwscaled)}%
+  \draw[line width=\bf@th pt, line cap=round, draw=\canto@color]
+    (0,0) -- (\bf@ang:\bf@len);
+  \ifnum#1>1\relax
+    \pgfmathtruncatemacro{\bf@nxt}{#1-1}%
+    \pgfmathsetmacro{\bf@open}{(9+1.6*#1)*#5}%
+    \pgfmathsetmacro{\bf@lenA}{0.76*\bf@len}%
+    \pgfmathsetmacro{\bf@angA}{\bf@ang-0.28*\bf@open}%
+    \pgfmathsetmacro{\bf@facA}{0.76*#4}%
+    \pgfmathsetmacro{\bf@lenB}{0.48*\bf@len}%
+    \pgfmathsetmacro{\bf@angB}{\bf@ang+\bf@open}%
+    \pgfmathsetmacro{\bf@facB}{0.50*#4}%
+    \pgfmathsetmacro{\bf@chiB}{-#5}%
+    \begin{scope}[shift={(\bf@ang:\bf@len)}]
+      \canto@fork{\bf@nxt}{\bf@lenA}{\bf@angA}{\bf@facA}{#5}%
+      \canto@fork{\bf@nxt}{\bf@lenB}{\bf@angB}{\bf@facB}{\bf@chiB}%
+      \ifnum#1>2\relax
+        \pgfmathsetmacro{\bf@lenC}{0.36*\bf@len}%
+        \pgfmathsetmacro{\bf@angC}{\bf@ang-1.05*\bf@open}%
+        \pgfmathsetmacro{\bf@facC}{0.42*#4}%
+        \canto@fork{\bf@nxt}{\bf@lenC}{\bf@angC}{\bf@facC}{#5}%
+      \fi
+    \end{scope}%
+  \fi
+  \endgroup
+}
+
+% Leaf discs packed over a sector. The golden ratio scrambles the
+% angle, and the radius grows with the square root, so the discs
+% fill the crown instead of lining up on rings.
+% #1 outer radius  #2 count  #3 largest disc
+% #4 first angle   #5 last angle
+\newcommand{\canto@canopymass}[5]{%
+  \foreach \cg@k in {1,...,#2} {%
+    \pgfmathsetmacro{\cg@t}{\cg@k*0.6180339887}%
+    \pgfmathsetmacro{\cg@frac}{\cg@t-floor(\cg@t)}%
+    \pgfmathsetmacro{\cg@rad}{#1*sqrt((\cg@k+1)/(#2+1))}%
+    \pgfmathsetmacro{\cg@a}{#4+(#5-#4)*\cg@frac}%
+    \pgfmathsetmacro{\cg@d}{#3*(0.55+0.50*\cg@frac)}%
+    \pgfmathtruncatemacro{\cg@band}{mod(\cg@k,3)}%
+    \ifnum\cg@band=0\relax
+      \colorlet{canto@leaf}{\canto@accent!68!white}%
+    \else
+      \colorlet{canto@leaf}{\canto@accent}%
+    \fi
+    \fill[canto@leaf] (\cg@a:\cg@rad) circle[radius=\cg@d];%
+    \draw[\canto@color, line width=0.28*\canto@lwscaled pt]
+      (\cg@a:\cg@rad) circle[radius=\cg@d];%
+  }%
+}
+
+% ---- corners ----------------------------------------------------------------
+
+% 1  banyan-corner. The crown sits in the corner; aerial roots drop,
+% then a root fan opens down and across the page.
+\newcommand{\canto@draw@banyan@corner}{%
+  \clip (0,0) rectangle (100,100);
+  \begin{scope}[shift={(18,78)}]
+    \canto@fork{4}{16}{200}{2.1}{1}%
+    \canto@fork{4}{15}{222}{2.2}{-1}%
+    \canto@fork{4}{14}{246}{2.3}{1}%
+    \canto@fork{4}{13}{270}{2.4}{-1}%
+    \canto@fork{4}{14}{294}{2.3}{1}%
+    \canto@fork{4}{15}{318}{2.2}{-1}%
+    \canto@fork{4}{16}{342}{2.1}{1}%
+  \end{scope}
+  \foreach \cg@x in {10,22,34} {%
+    \begin{scope}[shift={(\cg@x,84)}]
+      \canto@fork{3}{8}{276}{0.9}{1}%
+    \end{scope}
+  }%
+  \cg@filltrapezoid[shift={(16,76)}, fill=\canto@color]{12}{6}{12}%
+  \begin{scope}[shift={(8,92)}]
+    \canto@canopymass{24}{26}{3.0}{268}{362}%
+  \end{scope}
+}
+
+% 2  kapok-corner
+\newcommand{\canto@draw@kapok@corner}{%
+  \begin{scope}[shift={(24,76)}]
+    \canto@kapokblossom{22}%
+  \end{scope}
+  \begin{scope}[shift={(58,86)}]
+    \canto@kapokblossom{11}%
+  \end{scope}
+  \begin{scope}[shift={(14,42)}]
+    \canto@kapokblossom{11}%
+  \end{scope}
+  \cg@seg{8}{92}{92}{92}%
+  \cg@seg{8}{92}{8}{8}%
+  \cg@fillisotri[shift={(78,78)}, fill=\canto@accent]{10}{16}{-45}%
+  \cg@fillisotri[shift={(22,22)}, fill=\canto@accent]{10}{16}{135}%
+}
+
+% 3  bauhinia-corner
+\newcommand{\canto@draw@bauhinia@corner}{%
+  \begin{scope}[shift={(26,74)}]
+    \canto@bauhinia{24}%
+  \end{scope}
+  \begin{scope}[shift={(62,84)}]
+    \canto@bauhinia{12}%
+  \end{scope}
+  \begin{scope}[shift={(16,38)}]
+    \canto@bauhinia{12}%
+  \end{scope}
+  \cg@arc[shift={(0,100)}]{88}{270}{360}%
+  \cg@seg{6}{94}{94}{94}%
+  \cg@seg{6}{94}{6}{6}%
+}
+
+% ---- edges (tileable; period = natural width) -------------------------------
+
+% 10  banyan-edge  period 48. Canopy band, then two aerial-root forks.
+\newcommand{\canto@draw@banyan@edge}{%
+  \clip (0,0) rectangle (48,28);
+  \begin{scope}[shift={(12,17)}]
+    \canto@canopymass{6}{8}{1.8}{20}{160}%
+    \canto@fork{3}{7}{268}{1.15}{1}%
+  \end{scope}
+  \begin{scope}[shift={(36,17)}]
+    \canto@canopymass{6}{8}{1.8}{20}{160}%
+    \canto@fork{3}{7}{274}{1.15}{-1}%
+  \end{scope}
+}
+
+% 11  kapok-edge  period 40
+\newcommand{\canto@draw@kapok@edge}{%
+  \begin{scope}[shift={(12,12)}]
+    \canto@kapokblossom{10}%
+  \end{scope}
+  \cg@fillisotri[shift={(28,6)}, fill=\canto@accent]{10}{14}{0}%
+  \cg@isotri[shift={(28,6)}]{10}{14}{0}%
+  \cg@seg{0}{22}{40}{22}%
+  \cg@seg{0}{2}{40}{2}%
+}
+
+% 16  lychee-edge  period 36
+\newcommand{\canto@draw@lychee@edge}{%
+  \begin{scope}[shift={(18,12)}]
+    \canto@lychee{22}%
+  \end{scope}
+  \cg@seg{0}{22}{36}{22}%
+  \cg@seg{0}{2}{36}{2}%
+}
+
+% ---- dividers ---------------------------------------------------------------
+
+% 20  kapok-divider
+\newcommand{\canto@draw@kapok@divider}{%
+  \cg@seg{4}{14}{42}{14}%
+  \cg@seg{78}{14}{116}{14}%
+  \begin{scope}[shift={(60,14)}]
+    \canto@kapokblossom{16}%
+  \end{scope}
+}
+
+% 23  banyan-tree. A dome of leaf discs, a buttressed trunk,
+% and a fractal root fan.
+\newcommand{\canto@draw@banyan@tree}{%
+  \clip (0,0) rectangle (80,100);
+  \begin{scope}[shift={(30,42)}]
+    \canto@fork{4}{16}{188}{2.2}{1}%
+    \canto@fork{4}{15}{210}{2.3}{-1}%
+    \canto@fork{4}{14}{232}{2.4}{1}%
+    \canto@fork{4}{12}{252}{2.3}{-1}%
+  \end{scope}
+  \begin{scope}[shift={(50,42)}]
+    \canto@fork{4}{16}{352}{2.2}{-1}%
+    \canto@fork{4}{15}{330}{2.3}{1}%
+    \canto@fork{4}{14}{308}{2.4}{-1}%
+    \canto@fork{4}{12}{288}{2.3}{1}%
+  \end{scope}
+  \begin{scope}[shift={(40,40)}]
+    \canto@fork{4}{13}{258}{2.4}{1}%
+    \canto@fork{4}{12}{270}{2.5}{-1}%
+    \canto@fork{4}{13}{282}{2.4}{1}%
+  \end{scope}
+  \foreach \cg@x/\cg@len in {14/7, 22/11, 30/8, 50/9, 58/12, 66/7} {%
+    \begin{scope}[shift={(\cg@x,58)}]
+      \canto@fork{3}{\cg@len}{274}{0.85}{1}%
+    \end{scope}
+  }%
+  \begin{scope}[shift={(40,58)}]
+    \canto@fork{2}{10}{120}{1.4}{1}%
+    \canto@fork{2}{11}{90}{1.5}{-1}%
+    \canto@fork{2}{10}{60}{1.4}{1}%
+  \end{scope}
+  \cg@filltrapezoid[shift={(40,40)}, fill=\canto@color]{20}{8}{18}%
+  \begin{scope}[shift={(40,58)}]
+    \canto@canopymass{32}{52}{3.3}{6}{174}%
+  \end{scope}
+}
+
+% ---- square banyan ----------------------------------------------------------
+% A root walks the joints of a square pavement. It prefers to run
+% straight, turns by a right angle, and sometimes sheds a thinner root
+% sideways. A knuckle is drawn at every joint. The grid limits are
+% \canto@gmaxc and \canto@gmaxr; the origin and step are \canto@gx0,
+% \canto@gy0, \canto@gstep.
+% #1 column  #2 row  #3 heading (0 east, 1 north, 2 west, 3 south)
+% #4 steps left  #5 thickness factor  #6 seed
+
+\newcommand{\canto@gdelta}[1]{%
+  \def\gr@dc{0}\def\gr@dr{0}%
+  \ifcase#1\relax
+    \def\gr@dc{1}%
+  \or
+    \def\gr@dr{1}%
+  \or
+    \def\gr@dc{-1}%
+  \or
+    \def\gr@dr{-1}%
+  \fi
+}
+
+\newcommand{\canto@gridroot}[6]{%
+  \ifnum#4>0\relax
+    \begingroup
+    \def\gr@shed{}%
+    \pgfmathtruncatemacro{\gr@h}{mod(#3,4)}%
+    \pgfmathtruncatemacro{\gr@pick}{mod(#6*5+#4*3,6)}%
+    \ifnum\gr@pick=4\relax
+      \pgfmathtruncatemacro{\gr@h}{mod(\gr@h+1+2*mod(#6,2),4)}%
+    \fi
+    \canto@gdelta{\gr@h}%
+    \pgfmathtruncatemacro{\gr@nc}{#1+\gr@dc}%
+    \pgfmathtruncatemacro{\gr@nr}{#2+\gr@dr}%
+    \pgfmathtruncatemacro{\gr@ok}{%
+      (\gr@nc>=0)&&(\gr@nc<=\canto@gmaxc)&&(\gr@nr>=0)&&(\gr@nr<=\canto@gmaxr)}%
+    \ifnum\gr@ok=0\relax
+      \pgfmathtruncatemacro{\gr@h}{mod(\gr@h+1,4)}%
+      \canto@gdelta{\gr@h}%
+      \pgfmathtruncatemacro{\gr@nc}{#1+\gr@dc}%
+      \pgfmathtruncatemacro{\gr@nr}{#2+\gr@dr}%
+      \pgfmathtruncatemacro{\gr@ok}{%
+        (\gr@nc>=0)&&(\gr@nc<=\canto@gmaxc)&&(\gr@nr>=0)&&(\gr@nr<=\canto@gmaxr)}%
+    \fi
+    \ifnum\gr@ok=1\relax
+      \pgfmathsetmacro{\gr@x}{\canto@gx0+#1*\canto@gstep}%
+      \pgfmathsetmacro{\gr@y}{\canto@gy0+#2*\canto@gstep}%
+      \pgfmathsetmacro{\gr@nx}{\canto@gx0+\gr@nc*\canto@gstep}%
+      \pgfmathsetmacro{\gr@ny}{\canto@gy0+\gr@nr*\canto@gstep}%
+      \pgfmathsetmacro{\gr@th}{max(0.16,#5*\canto@lwscaled)}%
+      \pgfmathsetmacro{\gr@body}{0.62*\gr@th/\canto@sx}%
+      \ifnum\gr@dc=0\relax
+        \fill[\canto@color]
+          ({\gr@x-\gr@body},\gr@y) rectangle ({\gr@x+\gr@body},\gr@ny);%
+      \else
+        \fill[\canto@color]
+          (\gr@x,{\gr@y-\gr@body}) rectangle (\gr@nx,{\gr@y+\gr@body});%
+      \fi
+      \ifnum\gr@pick>3\relax
+        \fill[\canto@accent] (\gr@x,\gr@y) circle[radius=\gr@body];%
+        \draw[\canto@color] (\gr@x,\gr@y) circle[radius=\gr@body];%
+      \fi
+      \pgfmathtruncatemacro{\gr@ns}{#4-1}%
+      \pgfmathsetmacro{\gr@tf}{0.97*#5}%
+      \pgfmathtruncatemacro{\gr@seed}{#6+1}%
+      \ifnum\gr@pick=5\relax
+        \ifnum#4>3\relax
+          \pgfmathtruncatemacro{\gr@hh}{mod(\gr@h+1+2*mod(#6,2),4)}%
+          \pgfmathsetmacro{\gr@sf}{0.55*#5}%
+          \pgfmathtruncatemacro{\gr@ss}{#6*3+2}%
+          \edef\gr@shed{%
+            \noexpand\canto@gridroot{\gr@nc}{\gr@nr}{\gr@hh}{5}{\gr@sf}{\gr@ss}%
+          }%
+        \fi
+      \fi
+      \edef\gr@cont{%
+        \noexpand\canto@gridroot{\gr@nc}{\gr@nr}{\gr@h}{\gr@ns}{\gr@tf}{\gr@seed}%
+      }%
+      \gr@cont
+      \gr@shed
+    \fi
+    \endgroup
+  \fi
+}
+
+% 7  banyan-square-corner. The mat opens into the page from the corner.
+\newcommand{\canto@draw@banyan@square@corner}{%
+  \clip (0,0) rectangle (100,100);
+  \def\canto@gx0{8}\def\canto@gy0{8}%
+  \def\canto@gstep{7}%
+  \def\canto@gmaxc{11}\def\canto@gmaxr{8}%
+  \foreach \cg@c in {0,1,2,3,4,5,6} {%
+    \canto@gridroot{\cg@c}{8}{3}{9}{3.4}{\cg@c}%
+  }%
+  \canto@gridroot{1}{8}{0}{10}{2.8}{3}%
+  \cg@filltrapezoid[shift={(18,64)}, fill=\canto@color]{16}{8}{22}%
+}
+
+% 17  banyan-square-edge. Walkers start on the left edge, so the next
+% tile continues the same joint.
+\newcommand{\canto@draw@banyan@square@edge}{%
+  \clip (0,0) rectangle (64,22);
+  \def\canto@gx0{0}\def\canto@gy0{2}%
+  \def\canto@gstep{6}%
+  \def\canto@gmaxc{10}\def\canto@gmaxr{3}%
+  \canto@gridroot{0}{3}{0}{14}{3.2}{1}%
+  \canto@gridroot{0}{1}{0}{14}{2.6}{3}%
+  \canto@gridroot{0}{0}{0}{12}{1.8}{5}%
+  \foreach \cg@c in {2,5,8} {%
+    \canto@gridroot{\cg@c}{3}{3}{4}{2.0}{\cg@c}%
+  }%
+}
+
+% 25  banyan-square. Several roots leave the trunk and take the joints.
+\newcommand{\canto@draw@banyan@square}{%
+  \clip (0,0) rectangle (100,100);
+  \def\canto@gx0{6}\def\canto@gy0{8}%
+  \def\canto@gstep{7}%
+  \def\canto@gmaxc{12}\def\canto@gmaxr{7}%
+  \canto@gridroot{6}{7}{3}{16}{5.0}{1}%
+  \canto@gridroot{5}{7}{3}{14}{4.2}{3}%
+  \canto@gridroot{7}{7}{3}{14}{4.2}{5}%
+  \canto@gridroot{4}{7}{3}{12}{3.2}{8}%
+  \canto@gridroot{8}{7}{3}{12}{3.2}{10}%
+  \canto@gridroot{6}{7}{2}{11}{3.6}{2}%
+  \canto@gridroot{6}{7}{0}{11}{3.6}{4}%
+  \canto@gridroot{0}{4}{0}{12}{2.4}{7}%
+  \canto@gridroot{12}{3}{2}{12}{2.4}{9}%
+  \cg@filltrapezoid[shift={(51,57)}, fill=\canto@color]{18}{9}{26}%
+}
+
+% ---- rosettes ---------------------------------------------------------------
+
+% 30  kapok
+\newcommand{\canto@draw@kapok}{%
+  \begin{scope}[shift={(50,50)}]
+    \canto@kapokblossom{42}%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=42];%
+      \draw[canto@guide] (0,0) circle[radius=16];%
+    \fi
+  \end{scope}
+}
+
+% 31  bauhinia
+\newcommand{\canto@draw@bauhinia}{%
+  \begin{scope}[shift={(50,50)}]
+    \canto@bauhinia{42}%
+  \end{scope}
+}
+
+% 32  chrysanthemum: three rings of isosceles triangles
+\newcommand{\canto@draw@chrysanthemum}{%
+  \begin{scope}[shift={(50,50)}]
+    \cg@rosette{16}{10}{\cg@fillisotri[fill=\canto@accent]{7}{22}{0}}%
+    \cg@rosette{16}{10}{\cg@isotri{7}{22}{0}}%
+    \cg@rosette{12}{6}{\cg@fillisotri[fill=\canto@color]{6}{16}{15}}%
+    \cg@rosette{8}{3}{\cg@fillisotri[fill=\canto@accent]{5}{11}{0}}%
+    \cg@fillcircle[fill=\canto@color]{5}%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=32];%
+      \draw[canto@guide] (0,0) circle[radius=22];%
+      \draw[canto@guide] (0,0) circle[radius=14];%
+    \fi
+  \end{scope}
+}
+
+% 33  lotus: layered lunes
+\newcommand{\canto@draw@lotus}{%
+  \begin{scope}[shift={(50,46)}]
+    \cg@rosette{8}{16}{%
+      \cg@fillteardrop[fill=\canto@accent, rotate=180]{9}{20}%
+      \cg@teardrop[rotate=180]{9}{20}%
+    }%
+    \cg@rosette{8}{8}{%
+      \cg@fillteardrop[fill=\canto@color, rotate=180]{6}{14}%
+      \cg@teardrop[rotate=180]{6}{14}%
+    }%
+    \cg@fillcircle[fill=\canto@accent]{6}%
+    \cg@circle{6}%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=28];%
+    \fi
+  \end{scope}
+}
+
+% 36  lychee cluster
+\newcommand{\canto@draw@lychee}{%
+  \begin{scope}[shift={(38,42)}]
+    \canto@lychee{36}%
+  \end{scope}
+  \begin{scope}[shift={(62,42)}]
+    \canto@lychee{36}%
+  \end{scope}
+  \begin{scope}[shift={(50,64)}]
+    \canto@lychee{36}%
+  \end{scope}
+  \cg@seg{50}{82}{50}{92}%
+  \cg@fillisotri[shift={(50,86)}, fill=\canto@accent]{10}{12}{20}%
+}
+
+% ---- fleurons ---------------------------------------------------------------
+
+% 40  kapok-bud
+\newcommand{\canto@draw@kapok@bud}{%
+  \cg@fillteardrop[shift={(12,6)}, fill=\canto@accent]{5}{16}%
+  \cg@teardrop[shift={(12,6)}]{5}{16}%
+  \cg@fillisotri[shift={(12,4)}, fill=\canto@color]{8}{5}{180}%
+}
+
+% 41  plum  — five circles on a pentagon
+\newcommand{\canto@draw@plum}{%
+  \foreach \cg@s in {0,...,4} {%
+    \cg@circle[shift={(12,12)}, shift={(\cg@s*72+90:5.2)}]{4.2}%
+  }%
+  \cg@fillcircle[shift={(12,12)}, fill=\canto@accent]{2.2}%
+}

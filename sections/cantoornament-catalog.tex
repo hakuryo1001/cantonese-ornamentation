@@ -1,0 +1,31 @@
+\chapter{Geometric Cantonese ornaments}
+
+\texttt{cantoornament} draws every motif from circles, arcs, triangles,
+regular polygons, and straight segments. Numbered ids and names both work.
+
+\begin{verbatim}
+\usepackage{cantoornament}
+\cantoornament[width=2cm]{kapok}
+\cantoframe[corner=2, edge=11, width=8cm]{Text}
+\end{verbatim}
+
+\section{Corners}
+\cantoornamentview{1,2,3,4,5,6,7}
+
+\section{Edges}
+\cantoornamentview{10,11,12,13,14,15,16,17}
+
+\section{Dividers}
+\cantoornamentview{20,21,22,23,24,25}
+
+\section{Rosettes}
+\cantoornamentview{30,31,32,33,34,35,36,37,38,39,44}
+
+\section{Fleurons}
+\cantoornamentview{40,41,42,43}
+
+\section{A frame}
+\begin{center}
+\cantoframepreset{kapok}
+\cantoframe[width=11cm, height=4.4cm, fill=cantopaper]{Kapok}
+\end{center}

@@ -1,0 +1,35 @@
+\contentsline {chapter}{\numberline {1}Ornament catalog}{1}{}%
+\contentsline {section}{pgfhan usage}{1}{}%
+\contentsline {section}{Cantonese usage}{1}{}%
+\contentsline {section}{Symmetry options}{2}{}%
+\contentsline {part}{I\hspace {1em}pgfhan ornaments}{3}{}%
+\contentsline {chapter}{\numberline {2}Corner symbols for connecting simple lines}{4}{}%
+\contentsline {chapter}{\numberline {3}Corner symbols for connecting double lines}{5}{}%
+\contentsline {chapter}{\numberline {4}Corner symbols}{6}{}%
+\contentsline {chapter}{\numberline {5}Single line, double line, straight line}{7}{}%
+\contentsline {chapter}{\numberline {6}Other symbols}{8}{}%
+\contentsline {part}{II\hspace {1em}Cantonese ornaments}{10}{}%
+\contentsline {chapter}{\numberline {7}Cantonese ornament library}{11}{}%
+\contentsline {section}{All PGF ornaments}{11}{}%
+\contentsline {section}{All ornaments (full colour)}{11}{}%
+\contentsline {section}{Usage}{12}{}%
+\contentsline {section}{Corner-only frame (PGF)}{12}{}%
+\contentsline {chapter}{\numberline {8}PGF catalog}{13}{}%
+\contentsline {section}{All PGF ornaments (grid)}{13}{}%
+\contentsline {section}{Individual PGF plates}{13}{}%
+\contentsline {section}{Full-colour reference (source PNGs)}{14}{}%
+\contentsline {section}{Symmetry (PGF, ornament 102)}{15}{}%
+\contentsline {chapter}{\numberline {9}Usage examples}{16}{}%
+\contentsline {section}{Banyan corners (101)}{16}{}%
+\contentsline {section}{Peony corners (102)}{16}{}%
+\contentsline {section}{Magnolia corners (106)}{17}{}%
+\contentsline {section}{Section divider (105)}{17}{}%
+\contentsline {section}{Sinoglyph prototype}{17}{}%
+\contentsline {part}{III\hspace {1em}Geometric Cantonese ornaments}{18}{}%
+\contentsline {chapter}{\numberline {10}Geometric Cantonese ornaments}{19}{}%
+\contentsline {section}{Corners}{19}{}%
+\contentsline {section}{Edges}{19}{}%
+\contentsline {section}{Dividers}{20}{}%
+\contentsline {section}{Rosettes}{20}{}%
+\contentsline {section}{Fleurons}{20}{}%
+\contentsline {section}{A frame}{20}{}%

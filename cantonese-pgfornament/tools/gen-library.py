@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PGF_DIR = ROOT / "generic" / "cantonese"
 LIBRARY = ROOT / "latex" / "pgflibrarycantonese.code.tex"
+IDS = ROOT / "latex" / "cantonese-ids.tex"
 
 
 def ornament_ids() -> list[int]:
@@ -72,9 +73,26 @@ def build_library() -> str:
     return "\n".join(lines)
 
 
+def write_ids(ids: list[int]) -> None:
+    if not ids:
+        raise ValueError("no cantonese*.pgf files found")
+    id_csv = ",".join(str(oid) for oid in ids)
+    id_range = f"{ids[0]}--{ids[-1]}" if len(ids) > 1 else str(ids[0])
+    IDS.write_text(
+        "% AUTO-GENERATED — do not edit; run tools/gen-library.py\n"
+        f"\\newcommand{{\\cantoneseornamentids}}{{{id_csv}}}\n"
+        f"\\newcommand{{\\cantoneseornamentcount}}{{{len(ids)}}}\n"
+        f"\\newcommand{{\\cantoneseornamentidrange}}{{{id_range}}}\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
+    ids = ornament_ids()
     LIBRARY.write_text(build_library(), encoding="utf-8")
-    print(f"Wrote {LIBRARY} ({len(ornament_ids())} ornaments)")
+    write_ids(ids)
+    print(f"Wrote {LIBRARY} ({len(ids)} ornaments)")
+    print(f"Wrote {IDS}")
 
 
 if __name__ == "__main__":

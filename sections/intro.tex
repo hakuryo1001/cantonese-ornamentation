@@ -5,8 +5,11 @@ This document showcases two ornament libraries built on \texttt{pgfornament}:
 \begin{itemize}
   \item \textbf{pgfhan} --- 78 Chinese traditional motifs (Chennan Zhang /
         LianTze Lim), catalogued in Part~I.
-  \item \textbf{cantonese} --- original Cantonese decorative motifs
-        (Lingnan, maritime, merchant), catalogued in Part~II.
+  \item \textbf{cantonese} --- original Cantonese decorative motifs;
+        Part~II catalogues \cantoneseornamentcount{} flora corners
+        (IDs~\cantoneseornamentidrange).
+  \item \textbf{cantoornament} --- the same subjects drawn only from
+        circles, triangles, and regular polygons. Part~III.
 \end{itemize}
 
 \section{pgfhan usage}
@@ -25,12 +28,10 @@ This document showcases two ornament libraries built on \texttt{pgfornament}:
 \begin{verbatim}
 \usepackage[object=pgfhan]{pgfornament}
 \usepackage{cantoneseornament}
-\cantoneseornament[width=2cm, color=Maroon]{1}
+\cantoneseornament[width=2cm, color=Maroon]{101}
 \end{verbatim}
 
-\begin{center}
-  \cantoneseornament[width=2cm, color=Maroon]{1}
-\end{center}
+\cantonesepgfplatesall[1.4cm]
 
 \section{Symmetry options}
 
@@ -40,12 +41,12 @@ Both families support \texttt{symmetry=h|v|c}:
 \begin{tikzpicture}
   \node at (0,0) {\pgfornament[width=1.5cm]{40}};
   \node at (3,0) {\pgfornament[width=1.5cm, symmetry=h]{40}};
-  \node at (6,0) {\cantoneseornament[width=1.5cm]{2}};
-  \node at (9,0) {\cantoneseornament[width=1.5cm, symmetry=h]{2}};
+  \node at (6,0) {\cantonesefloraornament[width=1.5cm]{102}};
+  \node at (9,0) {\cantonesefloraornament[width=1.5cm, symmetry=h]{102}};
 \end{tikzpicture}
 \end{center}
 
 \noindent
-Left two: pgfhan~40. Right two: cantonese~2.
+Left two: pgfhan~40. Right two: cantonese~102.
 
 \tableofcontents

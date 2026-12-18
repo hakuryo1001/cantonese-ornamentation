@@ -1,0 +1,152 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{cantoornament}
+\usepackage{booktabs}
+\usepackage{longtable}
+\setlength{\parindent}{0pt}
+\pagestyle{plain}
+
+\title{\texttt{cantoornament}\\[0.3em]
+  \large Cantonese ornaments from pure geometry}
+\author{}
+\date{v0.1}
+
+\begin{document}
+\maketitle
+
+\section{Idea}
+\texttt{cantoornament} is a self-contained ornament package in the spirit of
+\texttt{pgfornament}. Every motif is a mock of a Cantonese form --- banyan,
+kapok, bauhinia, lotus, chrysanthemum, lychee, Manchu-window lattice,
+key-fret, wok-ear gable, Pearl River waves, a junk sail, a cash coin, an
+abacus --- drawn only from circles, arcs, ellipses, triangles, regular
+polygons, star polygons, and straight segments. There are no traced paths
+and no imported pictures.
+
+\section{Usage}
+\begin{verbatim}
+\usepackage{cantoornament}
+\cantoornament[width=2cm]{1}
+\cantoornament[width=2cm, color=cantojade]{kapok}
+\cantoframe[corner=2, edge=11, width=8cm, height=4cm]{Text}
+\cantodivider{20}
+\end{verbatim}
+
+Keys of \verb|\cantoornament|: \texttt{width}, \texttt{height},
+\texttt{color}, \texttt{accent}, \texttt{fill},
+\texttt{symmetry=none|h|v|c}, \texttt{line width},
+\texttt{construction}.
+
+Package options: \texttt{print} (greyscale), \texttt{palette=canton|ink|jade}.
+
+\section{Catalog}
+\newcommand{\plate}[1]{%
+  \begin{minipage}[t]{3.5cm}
+    \centering
+    \cantoornament[width=2.4cm]{#1}\\[0.2em]
+    {\small\ttfamily #1\quad\cantoornamentname{#1}}\\
+    {\footnotesize \cantoornamentnat{#1}}
+  \end{minipage}}
+
+\subsection{Corners}
+\plate{1}\plate{2}\plate{3}\\[0.6em]
+\plate{4}\plate{5}\plate{6}\\[0.6em]
+\plate{7}
+
+\subsection{Edges}
+Each edge is one tile. Its natural width is the period.
+\plate{10}\plate{11}\plate{12}\plate{13}\\[0.6em]
+\plate{14}\plate{15}\plate{16}\\[0.6em]
+\plate{17}
+
+\subsection{Dividers}
+\plate{20}\plate{21}\plate{22}\\[0.6em]
+\plate{23}\plate{24}\plate{25}
+
+\subsection{Rosettes}
+\plate{30}\plate{31}\plate{32}\plate{33}\\[0.6em]
+\plate{34}\plate{35}\plate{36}\plate{37}\\[0.6em]
+\plate{38}\plate{39}\plate{44}
+
+\subsection{Fleurons}
+\plate{40}\plate{41}\plate{42}\plate{43}
+
+\section{Anatomy}
+\verb|construction| draws the guiding circles and polygon axes.
+
+\cantoornament[width=3cm, construction]{30}\quad
+\cantoornament[width=3cm, construction]{32}\quad
+\cantoornament[width=3cm, construction]{34}\quad
+\cantoornament[width=3cm, construction]{1}
+
+\section{Symmetry}
+\cantoornament[width=2.2cm]{1}
+\cantoornament[width=2.2cm, symmetry=v]{1}
+\cantoornament[width=2.2cm, symmetry=h]{1}
+\cantoornament[width=2.2cm, symmetry=c]{1}
+
+\section{Frames}
+\cantoframepreset{banyan}
+\cantoframe[width=12cm, height=4.2cm, fill=cantopaper]{Banyan}
+
+\vspace{0.5em}
+\cantoframepreset{kapok}
+\cantoframe[width=12cm, height=4.2cm, fill=cantopaper]{Kapok}
+
+\vspace{0.5em}
+\cantoframepreset{lingnan}
+\cantoframe[width=12cm, height=4.2cm, fill=cantopaper]{Lingnan}
+
+\vspace{0.5em}
+\cantoframepreset{harbour}
+\cantoframe[width=12cm, height=4.2cm, fill=cantopaper]{Harbour}
+
+\vspace{0.5em}
+\cantoframepreset{merchant}
+\cantoframe[width=12cm, height=4.2cm, fill=cantopaper]{Merchant}
+
+\section{Index}
+\begin{longtable}{rll}
+\toprule
+id & name & category \\
+\midrule
+1 & banyan-corner & corner \\
+2 & kapok-corner & corner \\
+3 & bauhinia-corner & corner \\
+4 & lattice-corner & corner \\
+5 & fret-corner & corner \\
+6 & wave-corner & corner \\
+7 & banyan-square-corner & corner \\
+10 & banyan-edge & edge \\
+11 & kapok-edge & edge \\
+12 & fret-edge & edge \\
+13 & wave-edge & edge \\
+14 & coin-edge & edge \\
+15 & lattice-edge & edge \\
+16 & lychee-edge & edge \\
+17 & banyan-square-edge & edge \\
+20 & kapok-divider & divider \\
+21 & coin-divider & divider \\
+22 & wave-crest & divider \\
+23 & banyan-tree & divider \\
+24 & seal & divider \\
+25 & banyan-square & divider \\
+30 & kapok & rosette \\
+31 & bauhinia & rosette \\
+32 & chrysanthemum & rosette \\
+33 & lotus & rosette \\
+34 & lattice-medallion & rosette \\
+35 & coin & rosette \\
+36 & lychee & rosette \\
+37 & wok-ear & rosette \\
+38 & junk-sail & rosette \\
+39 & abacus & rosette \\
+44 & coin-fractal & rosette \\
+40 & kapok-bud & fleuron \\
+41 & plum & fleuron \\
+42 & rhombus & fleuron \\
+43 & coin-dot & fleuron \\
+\bottomrule
+\end{longtable}
+
+\end{document}

@@ -2,7 +2,9 @@
 \usepackage[dvipsnames,svgnames]{xcolor}
 \usepackage[object=pgfhan]{pgfornament}
 \input{cantonese-pgfornament/latex/cantoneseornament.sty}
+\input{cantonese-pgfornament/latex/cantonese-flora.sty}
 \input{cantonese-pgfornament/latex/sinoglyph.sty}
+\usepackage{cantoornament}
 \usetikzlibrary{calc}
 
 \makeatletter
@@ -49,3 +51,8 @@
 \end{tikzpicture}%
 \space\space\space\space}
 \end{newfamily}}
+
+% Every .pgf in the cantonese family (see cantonese-ids.tex from gen-library.py)
+\newcommand{\cantoneseornamentviewall}{%
+  \edef\cantonese@viewlist{\cantoneseornamentids}%
+  \expandafter\cantoneseornamentview\expandafter{\cantonese@viewlist}}

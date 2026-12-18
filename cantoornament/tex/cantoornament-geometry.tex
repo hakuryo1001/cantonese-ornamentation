@@ -1,0 +1,258 @@
+% cantoornament-geometry.tex — the only drawing primitives motifs may use.
+% Circles, arcs, ellipses, regular / isosceles / right triangles,
+% regular polygons, star polygons, straight segments, lunes, teardrops,
+% rings, trapezoids, and n-fold rosettes.
+%
+% Coordinates are motif units. Construction mode overlays dashed guides.
+
+\newif\ifcanto@construction
+\canto@constructionfalse
+
+\newcommand{\cg@with}[2]{%
+  \begin{scope}[#1]#2\end{scope}%
+}
+
+% ---- circles, rings, arcs, ellipses -----------------------------------------
+
+% \cg@circle[keys]{radius}
+\newcommand{\cg@circle}[2][]{%
+  \cg@with{#1}{%
+    \draw (0,0) circle[radius=#2];%
+    \ifcanto@construction
+      \draw[canto@guide] (-#2,0) -- (#2,0);
+      \draw[canto@guide] (0,-#2) -- (0,#2);
+      \fill[canto@guide] (0,0) circle[radius=0.55];%
+    \fi
+  }%
+}
+
+% \cg@fillcircle[keys]{radius}
+\newcommand{\cg@fillcircle}[2][]{%
+  \cg@with{#1}{%
+    \fill (0,0) circle[radius=#2];%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=#2];%
+    \fi
+  }%
+}
+
+% \cg@ring[keys]{rOuter}{rInner}
+\newcommand{\cg@ring}[3][]{%
+  \cg@with{#1}{%
+    \fill[even odd rule] (0,0) circle[radius=#2] (0,0) circle[radius=#3];%
+    \draw (0,0) circle[radius=#2];%
+    \draw (0,0) circle[radius=#3];%
+  }%
+}
+
+% \cg@arc[keys]{radius}{start}{end}
+\newcommand{\cg@arc}[4][]{%
+  \cg@with{#1}{%
+    \draw (#3:#2) arc[start angle=#3, end angle=#4, radius=#2];%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) -- (#3:#2);
+      \draw[canto@guide] (0,0) -- (#4:#2);
+    \fi
+  }%
+}
+
+% \cg@ellipse[keys]{x-radius}{y-radius}
+\newcommand{\cg@ellipse}[3][]{%
+  \cg@with{#1}{%
+    \draw (0,0) ellipse[x radius=#2, y radius=#3];%
+  }%
+}
+
+% ---- polygons and stars -----------------------------------------------------
+
+% \cg@regpoly[keys]{n}{radius}{rotation}
+\newcommand{\cg@regpoly}[4][]{%
+  \cg@with{#1}{%
+    \draw (#4:#3)
+      \foreach \cg@k in {1,...,#2} { -- ({#4+\cg@k*360/#2}:#3) }
+      -- cycle;%
+    \ifcanto@construction
+      \foreach \cg@k in {0,...,\numexpr#2-1\relax} {%
+        \draw[canto@guide] (0,0) -- ({#4+\cg@k*360/#2}:#3);%
+      }%
+    \fi
+  }%
+}
+
+% \cg@fillregpoly[keys]{n}{radius}{rotation}
+\newcommand{\cg@fillregpoly}[4][]{%
+  \cg@with{#1}{%
+    \fill (#4:#3)
+      \foreach \cg@k in {1,...,#2} { -- ({#4+\cg@k*360/#2}:#3) }
+      -- cycle;%
+  }%
+}
+
+% \cg@star[keys]{n}{k}{radius}{rotation}  — star polygon {n/k}
+\newcommand{\cg@star}[5][]{%
+  \cg@with{#1}{%
+    \draw (#5:#4)
+      \foreach \cg@k in {1,...,#2} { -- ({#5+\cg@k*#3*360/#2}:#4) }
+      -- cycle;%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=#4];%
+    \fi
+  }%
+}
+
+% \cg@fillstar[keys]{n}{k}{radius}{rotation}
+\newcommand{\cg@fillstar}[5][]{%
+  \cg@with{#1}{%
+    \fill (#5:#4)
+      \foreach \cg@k in {1,...,#2} { -- ({#5+\cg@k*#3*360/#2}:#4) }
+      -- cycle;%
+  }%
+}
+
+% ---- triangles --------------------------------------------------------------
+
+% \cg@isotri[keys]{base}{height}{rotation}
+% Base centred on the origin, apex on +y, then rotated.
+\newcommand{\cg@isotri}[4][]{%
+  \cg@with{#1, rotate=#4}{%
+    \draw (-#2/2,0) -- (#2/2,0) -- (0,#3) -- cycle;%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) -- (0,#3);%
+    \fi
+  }%
+}
+
+\newcommand{\cg@fillisotri}[4][]{%
+  \cg@with{#1, rotate=#4}{%
+    \fill (-#2/2,0) -- (#2/2,0) -- (0,#3) -- cycle;%
+  }%
+}
+
+% \cg@eqtri[keys]{side}{rotation}
+\newcommand{\cg@eqtri}[3][]{%
+  \pgfmathsetmacro{\cg@eqh}{#2*sqrt(3)/2}%
+  \cg@isotri[#1]{#2}{\cg@eqh}{#3}%
+}
+
+\newcommand{\cg@fillequilateral}[3][]{%
+  \pgfmathsetmacro{\cg@eqh}{#2*sqrt(3)/2}%
+  \cg@fillisotri[#1]{#2}{\cg@eqh}{#3}%
+}
+
+% \cg@righttri[keys]{legA}{legB}{rotation}
+% Right angle at the origin, legs on +x and +y, then rotated.
+\newcommand{\cg@righttri}[4][]{%
+  \cg@with{#1, rotate=#4}{%
+    \draw (0,0) -- (#2,0) -- (0,#3) -- cycle;%
+  }%
+}
+
+\newcommand{\cg@fillrighttri}[4][]{%
+  \cg@with{#1, rotate=#4}{%
+    \fill (0,0) -- (#2,0) -- (0,#3) -- cycle;%
+  }%
+}
+
+% ---- compound figures -------------------------------------------------------
+
+% Lune / vesica: intersection of two equal circles.
+% Centres sit on the x-axis; the long axis is vertical.
+\newcommand{\cg@lune}[3][]{%
+  \pgfmathsetmacro{\cg@half}{#3/2}%
+  \pgfmathsetmacro{\cg@lh}{sqrt(max(0.01,#2*#2-\cg@half*\cg@half))}%
+  \pgfmathsetmacro{\cg@aL}{atan2(\cg@lh,\cg@half)}%
+  \cg@with{#1}{%
+    \begin{scope}[shift={(-\cg@half,0)}]
+      \draw (-\cg@aL:#2) arc[start angle=-\cg@aL, end angle=\cg@aL, radius=#2];%
+    \end{scope}%
+    \begin{scope}[shift={(\cg@half,0)}]
+      \draw ({180-\cg@aL}:#2) arc[start angle={180-\cg@aL}, end angle={180+\cg@aL}, radius=#2];%
+    \end{scope}%
+    \ifcanto@construction
+      \draw[canto@guide] (-\cg@half,0) circle[radius=#2];%
+      \draw[canto@guide] (\cg@half,0) circle[radius=#2];%
+    \fi
+  }%
+}
+
+\newcommand{\cg@filllune}[3][]{%
+  \pgfmathsetmacro{\cg@half}{#3/2}%
+  \pgfmathsetmacro{\cg@lh}{sqrt(max(0.01,#2*#2-\cg@half*\cg@half))}%
+  \pgfmathsetmacro{\cg@aL}{atan2(\cg@lh,\cg@half)}%
+  \cg@with{#1}{%
+    \fill (0,-\cg@lh)
+      arc[start angle=-\cg@aL, end angle=\cg@aL, radius=#2]
+      arc[start angle={180-\cg@aL}, end angle={180+\cg@aL}, radius=#2]
+      -- cycle;%
+  }%
+}
+
+% Teardrop: circle plus the isosceles triangle whose sides are tangent to it.
+\newcommand{\cg@teardrop}[3][]{%
+  \pgfmathsetmacro{\cg@tda}{acos(min(0.999,max(-0.999,#2/#3)))}%
+  \cg@with{#1}{%
+    \draw (0,0) circle[radius=#2];%
+    \draw ({90+\cg@tda}:#2) -- (0,#3) -- ({90-\cg@tda}:#2);%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) -- (0,#3);%
+      \draw[canto@guide] (0,0) -- ({90+\cg@tda}:#2);%
+      \draw[canto@guide] (0,0) -- ({90-\cg@tda}:#2);%
+    \fi
+  }%
+}
+
+\newcommand{\cg@fillteardrop}[3][]{%
+  \pgfmathsetmacro{\cg@tda}{acos(min(0.999,max(-0.999,#2/#3)))}%
+  \cg@with{#1}{%
+    \fill (0,0) circle[radius=#2];%
+    \fill ({90+\cg@tda}:#2) -- (0,#3) -- ({90-\cg@tda}:#2) -- cycle;%
+  }%
+}
+
+% Isosceles trapezoid: a rectangle plus two right triangles.
+\newcommand{\cg@trapezoid}[4][]{%
+  \pgfmathsetmacro{\cg@tw}{(#2-#3)/2}%
+  \cg@with{#1}{%
+    \draw (-#2/2,0) -- (#2/2,0) -- (#3/2,#4) -- (-#3/2,#4) -- cycle;%
+    \ifcanto@construction
+      \draw[canto@guide] (-\cg@tw,0) -- (-\cg@tw,#4);%
+      \draw[canto@guide] (\cg@tw,0) -- (\cg@tw,#4);%
+    \fi
+  }%
+}
+
+\newcommand{\cg@filltrapezoid}[4][]{%
+  \cg@with{#1}{%
+    \fill (-#2/2,0) -- (#2/2,0) -- (#3/2,#4) -- (-#3/2,#4) -- cycle;%
+  }%
+}
+
+% Axis-aligned rectangle, lower-left at the origin.
+\newcommand{\cg@rect}[3][]{%
+  \cg@with{#1}{\draw (0,0) rectangle (#2,#3);}%
+}
+
+\newcommand{\cg@fillrect}[3][]{%
+  \cg@with{#1}{\fill (0,0) rectangle (#2,#3);}%
+}
+
+% Straight segment.
+\newcommand{\cg@seg}[5][]{%
+  \cg@with{#1}{\draw (#2,#3) -- (#4,#5);}%
+}
+
+% n-fold rotation of <shape>, each copy shifted out by <radius> along +y.
+\newcommand{\cg@rosette}[3]{%
+  \foreach \cg@ri in {0,...,\numexpr#1-1\relax} {%
+    \begin{scope}[rotate={\cg@ri*360/#1}]
+      \begin{scope}[shift={(0,#2)}]
+        #3%
+      \end{scope}
+    \end{scope}%
+  }%
+}
+
+% Rhombus as a rotated square.
+\newcommand{\cg@rhombus}[3][]{%
+  \cg@regpoly[#1]{4}{#2}{#3}%
+}

@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{cantoornament}
+\begin{document}
+
+\section*{Every id, numbered and named}
+\foreach \n in {1,2,3,4,5,6,7,10,11,12,13,14,15,16,17,20,21,22,23,24,25,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44} {%
+  \cantoornament[width=1.1cm]{\n}\quad
+}
+\cantoornament[width=1.4cm]{banyan-corner}
+\cantoornament[width=1.4cm]{kapok}
+\cantoornament[width=1.4cm]{coin}
+\cantoornament[width=1.4cm]{plum}
+
+\section*{Symmetry}
+\cantoornament[width=1.6cm]{banyan-corner}
+\cantoornament[width=1.6cm, symmetry=h]{banyan-corner}
+\cantoornament[width=1.6cm, symmetry=v]{banyan-corner}
+\cantoornament[width=1.6cm, symmetry=c]{banyan-corner}
+
+\section*{Construction}
+\cantoornament[width=2cm, construction]{kapok}
+\cantoornament[width=2cm, construction]{bauhinia}
+
+\section*{Frames and dividers}
+\cantodivider[width=8cm]{20}
+
+\vspace{0.4em}
+\cantoframepreset{kapok}
+\cantoframe[width=8cm, height=3.6cm, fill=cantopaper]{Kapok preset}
+
+\vspace{0.4em}
+\cantoframepreset{harbour}
+\cantoframe[width=8cm, height=3.6cm]{Harbour preset}
+
+\vspace{0.4em}
+\cantofleuron{41} inline fleuron \cantofleuron{43}
+
+\section*{Border helper}
+\begin{tikzpicture}
+  \node[minimum width=6cm, minimum height=2cm, draw] (box) {border};
+  \cantoborder{box}{box}{north}{13}
+\end{tikzpicture}
+
+\end{document}

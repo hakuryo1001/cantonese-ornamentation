@@ -1,11 +1,16 @@
 \chapter{Divider ornaments}
 
-Merchant counting-rod dividers (IDs 77, 80, 83, 86, 89, 92, 95, 98).
+No divider ornaments are in the library yet.
 
-\cantoneseornamentview{77,80,83,86,89,92,95,98}
+\section{Divider helper (preview)}
 
-\section{Divider usage}
+The \texttt{\textbackslash cantonesedivider} macro is available once a
+divider motif is added; for now, a flora corner can mark a section break:
 
 \begin{center}
-\cantonesedivider[width=0.8\textwidth, ornament width=2cm]{77}
+\begin{tikzpicture}
+  \draw[Maroon, line width=0.4pt] (0,0) -- (0.8\textwidth,0);
+  \node[inner sep=0pt] at (0.4\textwidth,0) {%
+    \cantonesefloraornament[width=1.5cm]{105}};
+\end{tikzpicture}
 \end{center}

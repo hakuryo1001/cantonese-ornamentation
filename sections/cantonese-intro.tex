@@ -1,13 +1,44 @@
 \chapter{Cantonese ornament library}
 
-The \textbf{cantonese} family provides 100 original motifs inspired by
-Lingnan architecture (IDs 1--50), maritime culture (51--75), and
-merchant traditions (76--100).
+\cantoneseornamentcount{} \textbf{flora} corner motifs (IDs~\cantoneseornamentidrange{}),
+each shipped as a \texttt{cantonese\textit{n}.pgf} vector file plus a full-colour PNG.
 
-\section{Frames and dividers}
+\section{All PGF ornaments}
+
+\cantoneseornamentviewall
+
+\section{All ornaments (full colour)}
+
+\cantonesefloraplatesall[1.9cm]
+
+\section{Usage}
+
+\begin{verbatim}
+\cantoneseornament[width=2cm, color=Maroon]{101}
+\cantonesefloraornament[width=2.5cm]{101}
+\cantoneseornamentviewall
+\end{verbatim}
+
+\section{Corner-only frame (PGF)}
 
 \begin{center}
-  \cantoneseframe[corner=1, edge=16, width=6cm, height=4cm, color=Maroon]{Framed content}
+\begin{newfamily}[cantonese]
+\begin{tikzpicture}
+  \node[
+    minimum width=6cm,
+    minimum height=4cm,
+    inner sep=0.8em,
+    fill=Beige!10,
+    align=center
+  ] (florabox) {PGF corner frame\\ID~101};
+  \node[inner sep=0pt, anchor=north west] at (florabox.north west) {%
+    \cantoneseornament[width=1.4cm, color=Maroon]{101}};
+  \node[inner sep=0pt, anchor=north east] at (florabox.north east) {%
+    \cantoneseornament[width=1.4cm, color=Maroon, symmetry=v]{101}};
+  \node[inner sep=0pt, anchor=south west] at (florabox.south west) {%
+    \cantoneseornament[width=1.4cm, color=Maroon, symmetry=h]{101}};
+  \node[inner sep=0pt, anchor=south east] at (florabox.south east) {%
+    \cantoneseornament[width=1.4cm, color=Maroon, symmetry=c]{101}};
+\end{tikzpicture}
+\end{newfamily}
 \end{center}
-
-\cantonesedivider[width=0.8\textwidth, ornament width=1.5cm]{77}

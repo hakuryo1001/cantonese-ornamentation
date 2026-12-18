@@ -1,0 +1,237 @@
+% cantoornament.sty — Cantonese ornaments from pure geometry
+% Requires tikz and xcolor. No pgfornament dependency.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cantoornament}[2026/12/19 v0.1 Cantonese geometric ornaments]
+
+\input{cantoornament-palette.tex}
+\ProcessOptions\relax
+\canto@definepalette
+
+\RequirePackage{tikz}
+\RequirePackage{pgfkeys}
+\usetikzlibrary{calc,backgrounds}
+
+\input{cantoornament-geometry.tex}
+
+\makeatletter
+
+% ---- registry ---------------------------------------------------------------
+% Each motif is stored under its numeric id and its name.
+%   \canto@draw@<id>   drawing macro
+%   \canto@w@<id>      natural width
+%   \canto@h@<id>      natural height
+%   \canto@cat@<id>    category
+%   \canto@name@<name> id
+%   \canto@nm@<id>     name
+
+\def\canto@allids{}
+\def\canto@ids@corner{}
+\def\canto@ids@edge{}
+\def\canto@ids@divider{}
+\def\canto@ids@rosette{}
+\def\canto@ids@fleuron{}
+
+\newcommand{\cantoornament@register}[6]{%
+  % #1 id  #2 name  #3 category  #4 natW  #5 natH  #6 draw-macro
+  \expandafter\def\csname canto@draw@#1\endcsname{#6}%
+  \expandafter\def\csname canto@w@#1\endcsname{#4}%
+  \expandafter\def\csname canto@h@#1\endcsname{#5}%
+  \expandafter\def\csname canto@cat@#1\endcsname{#3}%
+  \expandafter\def\csname canto@nm@#1\endcsname{#2}%
+  \expandafter\def\csname canto@name@#2\endcsname{#1}%
+  \ifx\canto@allids\@empty
+    \edef\canto@allids{#1}%
+  \else
+    \edef\canto@allids{\canto@allids,#1}%
+  \fi
+  \expandafter\ifx\csname canto@ids@#3\endcsname\@empty
+    \expandafter\edef\csname canto@ids@#3\endcsname{#1}%
+  \else
+    \expandafter\edef\csname canto@ids@#3\endcsname{%
+      \csname canto@ids@#3\endcsname,#1}%
+  \fi
+}
+
+\newcommand{\canto@resolve}[1]{%
+  \@ifundefined{canto@w@#1}{%
+    \@ifundefined{canto@name@#1}{%
+      \PackageError{cantoornament}{Unknown ornament `#1'}{%
+        Use a registered numeric id or a motif name.}%
+      \def\canto@id{1}%
+    }{%
+      \edef\canto@id{\csname canto@name@#1\endcsname}%
+    }%
+  }{%
+    \def\canto@id{#1}%
+  }%
+}
+
+% ---- keys -------------------------------------------------------------------
+
+\def\canto@width{0pt}
+\def\canto@height{0pt}
+\def\canto@color{cantoinkmain}
+\def\canto@accent{cantoaccent}
+\def\canto@fill{cantoinkmain}
+\def\canto@symmetry{none}
+\def\canto@anchor{center}
+\def\canto@lw{0.55pt}
+\def\canto@xsign{1}
+\def\canto@ysign{1}
+
+\pgfkeys{
+  /cantoornament/.cd,
+  width/.store in=\canto@width,
+  height/.store in=\canto@height,
+  color/.store in=\canto@color,
+  accent/.store in=\canto@accent,
+  fill/.store in=\canto@fill,
+  symmetry/.is choice,
+  symmetry/none/.code={\def\canto@symmetry{none}\def\canto@xsign{1}\def\canto@ysign{1}},
+  symmetry/h/.code={\def\canto@symmetry{h}\def\canto@xsign{1}\def\canto@ysign{-1}},
+  symmetry/v/.code={\def\canto@symmetry{v}\def\canto@xsign{-1}\def\canto@ysign{1}},
+  symmetry/c/.code={\def\canto@symmetry{c}\def\canto@xsign{-1}\def\canto@ysign{-1}},
+  symmetry/.default=none,
+  anchor/.store in=\canto@anchor,
+  line width/.store in=\canto@lw,
+  construction/.is if=canto@construction,
+  construction/.default=true,
+}
+
+\newcommand{\cantoornament@setdefaults}{%
+  \def\canto@width{0pt}%
+  \def\canto@height{0pt}%
+  \def\canto@color{cantoinkmain}%
+  \def\canto@accent{cantoaccent}%
+  \def\canto@fill{cantoinkmain}%
+  \def\canto@symmetry{none}%
+  \def\canto@xsign{1}%
+  \def\canto@ysign{1}%
+  \def\canto@anchor{center}%
+  \def\canto@lw{0.55pt}%
+  \canto@constructionfalse
+}
+
+% ---- public drawing ---------------------------------------------------------
+
+\newcommand{\cantoornament}[2][]{%
+  \begingroup
+  \cantoornament@setdefaults
+  \pgfkeys{/cantoornament/.cd,#1}%
+  \canto@resolve{#2}%
+  \edef\canto@natw{\csname canto@w@\canto@id\endcsname}%
+  \edef\canto@nath{\csname canto@h@\canto@id\endcsname}%
+  \ifdim\canto@width>0pt
+    \pgfmathsetmacro{\canto@sx}{\canto@width/(\canto@natw bp)}%
+  \else
+    \ifdim\canto@height>0pt
+      \pgfmathsetmacro{\canto@sx}{\canto@height/(\canto@nath bp)}%
+    \else
+      \def\canto@sx{1}%
+    \fi
+  \fi
+  \pgfmathsetmacro{\canto@lwscaled}{\canto@lw * \canto@sx}%
+  \begin{tikzpicture}[baseline=-0.5ex, x=\canto@sx bp, y=\canto@sx bp,
+      line width=\canto@lwscaled,
+      color=\canto@color, draw=\canto@color]
+    \tikzset{
+      canto@guide/.style={draw=cantojade, dashed, line width=0.25pt, fill=none},
+      canto@ink/.style={draw=\canto@color, fill=none},
+      canto@acc/.style={draw=\canto@accent, fill=none},
+    }%
+    % Keep the motif inside its natural box after a flip.
+    \pgfmathsetmacro{\canto@shiftx}{\canto@xsign<0 ? \canto@natw : 0}%
+    \pgfmathsetmacro{\canto@shifty}{\canto@ysign<0 ? \canto@nath : 0}%
+    \begin{scope}[shift={(\canto@shiftx,\canto@shifty)},
+                  xscale=\canto@xsign, yscale=\canto@ysign]
+      \csname canto@draw@\canto@id\endcsname
+    \end{scope}%
+    % Invisible box so the picture has a stable size.
+    \path (0,0) rectangle (\canto@natw,\canto@nath);%
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% Category list: \cantoornamentlist{corner} expands to 1,2,...
+\newcommand{\cantoornamentlist}[1]{%
+  \csname canto@ids@#1\endcsname
+}
+
+\newcommand{\cantoornamentids}{\canto@allids}
+
+\newcommand{\cantoornamentname}[1]{%
+  \canto@resolve{#1}%
+  \csname canto@nm@\canto@id\endcsname
+}
+
+\newcommand{\cantoornamentnat}[1]{%
+  \canto@resolve{#1}%
+  \csname canto@w@\canto@id\endcsname x \csname canto@h@\canto@id\endcsname
+}
+
+% Catalog cell used by the docs.
+\newcommand{\cantoornamentview}[1]{%
+  \foreach \n in {#1} {%
+    \begin{tikzpicture}[baseline]
+      \draw[cantoinkmain] (-1.35cm,-1.35cm) rectangle (1.35cm,1.35cm);
+      \node[inner sep=0pt] {\cantoornament[width=2.05cm]{\n}};
+      \node[anchor=north west, inner sep=1pt, font=\small\bfseries\sffamily,
+            text=cantoinkmain] at (-1.30cm,1.30cm) {\n};
+      \node[anchor=south, inner sep=1pt, font=\scriptsize\ttfamily]
+            at (0,-1.55cm) {\cantoornamentname{\n}};
+    \end{tikzpicture}%
+    \hspace{0.45em}%
+  }%
+}
+
+\input{cantoornament-flora.tex}
+\input{cantoornament-lingnan.tex}
+\input{cantoornament-maritime.tex}
+\input{cantoornament-merchant.tex}
+
+% id, name, category, natural width, natural height, draw macro
+\cantoornament@register{1}{banyan-corner}{corner}{100}{100}{\canto@draw@banyan@corner}
+\cantoornament@register{2}{kapok-corner}{corner}{100}{100}{\canto@draw@kapok@corner}
+\cantoornament@register{3}{bauhinia-corner}{corner}{100}{100}{\canto@draw@bauhinia@corner}
+\cantoornament@register{4}{lattice-corner}{corner}{100}{100}{\canto@draw@lattice@corner}
+\cantoornament@register{5}{fret-corner}{corner}{100}{100}{\canto@draw@fret@corner}
+\cantoornament@register{6}{wave-corner}{corner}{100}{100}{\canto@draw@wave@corner}
+\cantoornament@register{7}{banyan-square-corner}{corner}{100}{100}{\canto@draw@banyan@square@corner}
+
+\cantoornament@register{10}{banyan-edge}{edge}{48}{28}{\canto@draw@banyan@edge}
+\cantoornament@register{11}{kapok-edge}{edge}{40}{24}{\canto@draw@kapok@edge}
+\cantoornament@register{12}{fret-edge}{edge}{32}{20}{\canto@draw@fret@edge}
+\cantoornament@register{13}{wave-edge}{edge}{40}{24}{\canto@draw@wave@edge}
+\cantoornament@register{14}{coin-edge}{edge}{36}{24}{\canto@draw@coin@edge}
+\cantoornament@register{15}{lattice-edge}{edge}{40}{20}{\canto@draw@lattice@edge}
+\cantoornament@register{16}{lychee-edge}{edge}{36}{24}{\canto@draw@lychee@edge}
+\cantoornament@register{17}{banyan-square-edge}{edge}{64}{22}{\canto@draw@banyan@square@edge}
+
+\cantoornament@register{20}{kapok-divider}{divider}{120}{28}{\canto@draw@kapok@divider}
+\cantoornament@register{21}{coin-divider}{divider}{120}{28}{\canto@draw@coin@divider}
+\cantoornament@register{22}{wave-crest}{divider}{80}{28}{\canto@draw@wave@crest}
+\cantoornament@register{23}{banyan-tree}{divider}{80}{100}{\canto@draw@banyan@tree}
+\cantoornament@register{24}{seal}{divider}{80}{80}{\canto@draw@seal}
+\cantoornament@register{25}{banyan-square}{divider}{100}{100}{\canto@draw@banyan@square}
+
+\cantoornament@register{30}{kapok}{rosette}{100}{100}{\canto@draw@kapok}
+\cantoornament@register{31}{bauhinia}{rosette}{100}{100}{\canto@draw@bauhinia}
+\cantoornament@register{32}{chrysanthemum}{rosette}{100}{100}{\canto@draw@chrysanthemum}
+\cantoornament@register{33}{lotus}{rosette}{100}{100}{\canto@draw@lotus}
+\cantoornament@register{34}{lattice-medallion}{rosette}{100}{100}{\canto@draw@lattice@medallion}
+\cantoornament@register{35}{coin}{rosette}{80}{80}{\canto@draw@coin}
+\cantoornament@register{36}{lychee}{rosette}{100}{100}{\canto@draw@lychee}
+\cantoornament@register{37}{wok-ear}{rosette}{100}{80}{\canto@draw@wokear}
+\cantoornament@register{38}{junk-sail}{rosette}{80}{100}{\canto@draw@junk}
+\cantoornament@register{39}{abacus}{rosette}{100}{80}{\canto@draw@abacus}
+
+\cantoornament@register{40}{kapok-bud}{fleuron}{24}{24}{\canto@draw@kapok@bud}
+\cantoornament@register{41}{plum}{fleuron}{24}{24}{\canto@draw@plum}
+\cantoornament@register{42}{rhombus}{fleuron}{20}{20}{\canto@draw@rhombus}
+\cantoornament@register{43}{coin-dot}{fleuron}{16}{16}{\canto@draw@coin@dot}
+\cantoornament@register{44}{coin-fractal}{rosette}{100}{100}{\canto@draw@coin@fractal}
+
+\input{cantoornament-layout.tex}
+
+\makeatother
+\endinput

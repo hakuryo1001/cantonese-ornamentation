@@ -1,0 +1,53 @@
+% cantoornament-maritime.tex — Pearl River waves, junk sail, rope chain
+
+% 6  wave-corner: concentric quarter arcs, vertex at (0,100)
+\newcommand{\canto@draw@wave@corner}{%
+  \foreach \cg@r in {18,28,38,48,58,68,78} {%
+    \cg@arc[shift={(0,100)}]{\cg@r}{270}{360}%
+  }%
+  \cg@fillcircle[shift={(16,84)}, fill=\canto@accent]{3}%
+  \cg@fillcircle[shift={(28,72)}, fill=\canto@accent]{3}%
+}
+
+% 13  wave-edge  period 40: stacked concentric semicircles
+\newcommand{\canto@draw@wave@edge}{%
+  \foreach \cg@cx in {10,30} {%
+    \foreach \cg@r in {4,7,10} {%
+      \cg@arc[shift={(\cg@cx,6)}]{\cg@r}{0}{180}%
+    }%
+  }%
+  \cg@seg{0}{6}{40}{6}%
+  \cg@seg{0}{20}{40}{20}%
+}
+
+% 22  wave-crest divider
+\newcommand{\canto@draw@wave@crest}{%
+  \cg@seg{4}{10}{28}{10}%
+  \cg@seg{52}{10}{76}{10}%
+  \foreach \cg@r in {6,10,14} {%
+    \cg@arc[shift={(40,10)}]{\cg@r}{0}{180}%
+  }%
+  \cg@fillcircle[shift={(40,10)}, fill=\canto@accent]{2.4}%
+}
+
+% 38  junk sail: right triangles with batten segments
+\newcommand{\canto@draw@junk}{%
+  % Hull: trapezoid
+  \cg@filltrapezoid[shift={(40,10)}, fill=\canto@accent]{56}{40}{12}%
+  \cg@trapezoid[shift={(40,10)}]{56}{40}{12}%
+  % Mast
+  \cg@seg{40}{22}{40}{88}%
+  % Main sail: right triangle
+  \cg@fillrighttri[shift={(40,28)}, fill=\canto@color]{28}{52}{0}%
+  \cg@righttri[shift={(40,28)}]{28}{52}{0}%
+  % Foresail
+  \cg@fillrighttri[shift={(40,32)}, fill=\canto@accent]{18}{36}{180}%
+  \cg@righttri[shift={(40,32)}]{18}{36}{180}%
+  % Battens
+  \foreach \cg@y in {40,50,60,70} {%
+    \cg@seg{40}{\cg@y}{64}{\cg@y}%
+  }%
+  \foreach \cg@y in {42,52,62} {%
+    \cg@seg{24}{\cg@y}{40}{\cg@y}%
+  }%
+}

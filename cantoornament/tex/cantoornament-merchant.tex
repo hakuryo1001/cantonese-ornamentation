@@ -1,0 +1,114 @@
+% cantoornament-merchant.tex — 銅錢 coin, abacus beads, seal, fleurons
+
+% Coin: outer circle, square hole, optional inner ring.
+\newcommand{\canto@coin}[1]{%
+  \cg@circle{0.48*#1}%
+  \cg@circle{0.40*#1}%
+  \cg@regpoly{4}{0.16*#1}{45}%
+  \cg@fillregpoly[fill=\canto@accent]{4}{0.10*#1}{45}%
+}
+
+% 14  coin-edge  period 36
+\newcommand{\canto@draw@coin@edge}{%
+  \begin{scope}[shift={(18,12)}]
+    \canto@coin{22}%
+  \end{scope}
+  \cg@seg{0}{22}{36}{22}%
+  \cg@seg{0}{2}{36}{2}%
+}
+
+% 21  coin-divider
+\newcommand{\canto@draw@coin@divider}{%
+  \cg@seg{4}{14}{42}{14}%
+  \cg@seg{78}{14}{116}{14}%
+  \begin{scope}[shift={(60,14)}]
+    \canto@coin{24}%
+  \end{scope}
+}
+
+% 35  coin
+\newcommand{\canto@draw@coin}{%
+  \begin{scope}[shift={(40,40)}]
+    \canto@coin{72}%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=36];%
+      \draw[canto@guide] (-20,-20) rectangle (20,20);%
+    \fi
+  \end{scope}
+}
+
+% 39  abacus: two rows of circular beads on straight rods
+\newcommand{\canto@draw@abacus}{%
+  \cg@rect[shift={(8,16)}]{84}{48}%
+  \cg@seg{8}{40}{92}{40}%
+  \cg@seg{50}{16}{50}{64}%
+  \foreach \cg@x in {18,30,42} {%
+    \cg@circle[shift={(\cg@x,50)}]{6}%
+    \cg@fillcircle[shift={(\cg@x,50)}, fill=\canto@accent]{3}%
+  }%
+  \foreach \cg@x in {58,70,82} {%
+    \cg@circle[shift={(\cg@x,50)}]{6}%
+  }%
+  \foreach \cg@x in {18,30,42,58} {%
+    \cg@circle[shift={(\cg@x,28)}]{6}%
+    \cg@fillcircle[shift={(\cg@x,28)}, fill=\canto@accent]{3}%
+  }%
+  \foreach \cg@x in {70,82} {%
+    \cg@circle[shift={(\cg@x,28)}]{6}%
+  }%
+}
+
+% 24  seal: square frame with a coin
+\newcommand{\canto@draw@seal}{%
+  \cg@rect[shift={(16,16)}]{48}{48}%
+  \cg@rect[shift={(22,22)}]{36}{36}%
+  \begin{scope}[shift={(40,40)}]
+    \canto@coin{28}%
+  \end{scope}
+}
+
+% 42  rhombus spark
+\newcommand{\canto@draw@rhombus}{%
+  \cg@fillregpoly[shift={(10,10)}, fill=\canto@accent]{4}{8}{45}%
+  \cg@regpoly[shift={(10,10)}]{4}{8}{45}%
+  \cg@regpoly[shift={(10,10)}]{4}{4}{45}%
+}
+
+% 43  coin-dot
+\newcommand{\canto@draw@coin@dot}{%
+  \begin{scope}[shift={(8,8)}]
+    \canto@coin{14}%
+  \end{scope}
+}
+
+% One smaller coin beyond a tip, then the same again.
+% #1 parent size  #2 further levels  #3 heading of that tip
+\newcommand{\canto@coinsprout}[3]{%
+  \ifnum#2>0\relax
+    \begingroup
+    \pgfmathsetmacro{\cc@s}{0.50*#1}%
+    \pgfmathsetmacro{\cc@from}{0.48*#1}%
+    \pgfmathsetmacro{\cc@to}{0.48*\cc@s}%
+    \pgfmathsetmacro{\cc@at}{\cc@from+0.11*#1+\cc@to}%
+    \draw[draw=\canto@color, line cap=round]
+      ({#3}:\cc@from) -- ({#3}:{\cc@at-\cc@to});%
+    \pgfmathtruncatemacro{\cc@n}{#2-1}%
+    \edef\cc@go{\noexpand\canto@coinsprout{\cc@s}{\cc@n}{#3}}%
+    \begin{scope}[shift={({#3}:\cc@at)}]
+      \canto@coin{\cc@s}%
+      \cc@go
+    \end{scope}%
+    \endgroup
+  \fi
+}
+
+% 44  coin-fractal. The square's four tips each carry one coin,
+% and each of those carries one more. Three levels.
+\newcommand{\canto@draw@coin@fractal}{%
+  \begin{scope}[shift={(50,50)}]
+    \canto@coin{34}%
+    \foreach \cg@a in {45,135,225,315} {%
+      \canto@coinsprout{34}{2}{\cg@a}%
+    }%
+  \end{scope}
+}

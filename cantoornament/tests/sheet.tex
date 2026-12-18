@@ -1,0 +1,62 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{cantoornament}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\newcommand{\cell}[1]{%
+  \begin{minipage}[t]{3.6cm}
+    \centering
+    \vspace{0.3em}
+    \cantoornament[width=2.6cm]{#1}\\[0.15em]
+    {\scriptsize #1\ \cantoornamentname{#1}}
+    \vspace{0.4em}
+  \end{minipage}}
+
+{\bfseries Corners}\\
+\cell{1}\cell{2}\cell{3}\cell{4}\\
+\cell{5}\cell{6}
+
+\vspace{0.6em}
+{\bfseries Edges}\\
+\cell{10}\cell{11}\cell{12}\cell{13}\\
+\cell{14}\cell{15}\cell{16}
+
+\vspace{0.6em}
+{\bfseries Dividers}\\
+\cell{20}\cell{21}\cell{22}\cell{23}\\
+\cell{24}
+
+\newpage
+{\bfseries Rosettes}\\
+\cell{30}\cell{31}\cell{32}\cell{33}\\
+\cell{34}\cell{35}\cell{36}\cell{37}\\
+\cell{38}\cell{39}
+
+\vspace{0.6em}
+{\bfseries Fleurons}\\
+\cell{40}\cell{41}\cell{42}\cell{43}
+
+\vspace{0.8em}
+{\bfseries Construction and symmetry}\\
+\cantoornament[width=2.4cm, construction]{30}\quad
+\cantoornament[width=2.4cm, construction]{31}\quad
+\cantoornament[width=2.4cm, construction]{32}\\[0.4em]
+\cantoornament[width=2.2cm]{1}\quad
+\cantoornament[width=2.2cm, symmetry=v]{1}\quad
+\cantoornament[width=2.2cm, symmetry=h]{1}\quad
+\cantoornament[width=2.2cm, symmetry=c]{1}
+
+\newpage
+{\bfseries Frames}\\[0.4em]
+\cantoframe[width=9cm, height=4.8cm, corner=2, edge=11, fill=cantopaper]{Kapok frame}
+
+\vspace{0.8em}
+\cantoframe[width=9cm, height=4.8cm, corner=4, edge=15, fill=cantopaper]{Lattice frame}
+
+\vspace{0.8em}
+\cantoframe[width=9cm, height=4.8cm, corner=1, edge=10, fill=cantopaper]{Banyan frame}
+
+\vspace{0.8em}
+\cantoframe[width=9cm, height=4.8cm, corner=6, edge=13, fill=cantopaper]{Harbour frame}
+\end{document}

@@ -1,0 +1,48 @@
+% cantoornament-palette.tex — 廣彩 colours and print / palette options
+% Loaded by cantoornament.sty. Do not load directly.
+
+\RequirePackage{xcolor}
+
+\newif\ifcanto@print
+\canto@printfalse
+
+\def\canto@palette{canton}
+
+\DeclareOption{print}{\canto@printtrue}
+\DeclareOption{palette=canton}{\def\canto@palette{canton}}
+\DeclareOption{palette=ink}{\def\canto@palette{ink}}
+\DeclareOption{palette=jade}{\def\canto@palette{jade}}
+
+\newcommand{\canto@definepalette}{%
+  \ifcanto@print
+    \definecolor{cantoblue}{gray}{0.18}%
+    \definecolor{cantored}{gray}{0.22}%
+    \definecolor{cantogold}{gray}{0.45}%
+    \definecolor{cantojade}{gray}{0.38}%
+    \definecolor{cantoink}{gray}{0.10}%
+    \definecolor{cantopaper}{gray}{0.97}%
+    \definecolor{cantowash}{gray}{0.88}%
+  \else
+    \definecolor{cantoblue}{HTML}{0E2A47}%
+    \definecolor{cantored}{HTML}{9B2335}%
+    \definecolor{cantogold}{HTML}{C6A35A}%
+    \definecolor{cantojade}{HTML}{2F6F6A}%
+    \definecolor{cantoink}{HTML}{1C1917}%
+    \definecolor{cantopaper}{HTML}{F7F1E3}%
+    \definecolor{cantowash}{HTML}{E4D3B0}%
+  \fi
+  \def\canto@tmp{canton}%
+  \ifx\canto@palette\canto@tmp
+    \colorlet{cantoinkmain}{cantoblue}%
+    \colorlet{cantoaccent}{cantogold}%
+  \else
+    \def\canto@tmp{ink}%
+    \ifx\canto@palette\canto@tmp
+      \colorlet{cantoinkmain}{cantoink}%
+      \colorlet{cantoaccent}{cantoink}%
+    \else
+      \colorlet{cantoinkmain}{cantojade}%
+      \colorlet{cantoaccent}{cantogold}%
+    \fi
+  \fi
+}

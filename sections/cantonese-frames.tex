@@ -1,31 +1,64 @@
-\chapter{Frame presets}
+\chapter{Usage examples}
 
-Ready-to-use frame styles composed from corner and edge ornaments.
+Corner ornaments from the library used as document decoration. Each example
+uses a different flora motif from IDs 101--106.
 
-\section{Lingnan frame}
+\section{Banyan corners (101)}
 
 \begin{center}
-\cantoneseframepreset{lingnan}
-\cantoneseframe[width=7cm, height=5cm, fill=Beige!10]{Lingnan frame\\Corner 1, edge 16}
+\begin{tikzpicture}
+  \node[
+    minimum width=7cm, minimum height=5cm,
+    inner sep=0.8em, fill=Beige!10, align=center
+  ] (box) {Banyan\\ID~101};
+  \foreach \anc/\sym in {north west/none, north east/v, south west/h, south east/c} {%
+    \node[inner sep=0pt, anchor=\anc] at (box.\anc) {%
+      \cantonesefloraornament[width=1.6cm, symmetry=\sym]{101}};%
+  }
+\end{tikzpicture}
 \end{center}
 
-\section{Maritime frame}
+\section{Peony corners (102)}
 
 \begin{center}
-\cantoneseframepreset{maritime}
-\cantoneseframe[width=7cm, height=5cm, fill=Beige!10]{Maritime frame\\Corner 51, edge 52}
+\begin{tikzpicture}
+  \node[
+    minimum width=7cm, minimum height=5cm,
+    inner sep=0.8em, fill=Beige!10, align=center
+  ] (box) {Peony\\ID~102};
+  \foreach \anc/\sym in {north west/none, north east/v, south west/h, south east/c} {%
+    \node[inner sep=0pt, anchor=\anc] at (box.\anc) {%
+      \cantonesefloraornament[width=1.6cm, symmetry=\sym]{102}};%
+  }
+\end{tikzpicture}
 \end{center}
 
-\section{Merchant frame}
+\section{Magnolia corners (106)}
 
 \begin{center}
-\cantoneseframepreset{merchant}
-\cantoneseframe[width=7cm, height=5cm, fill=Beige!10]{Merchant frame\\Corner 76, edge 77}
+\begin{tikzpicture}
+  \node[
+    minimum width=7cm, minimum height=5cm,
+    inner sep=0.8em, fill=Beige!10, align=center
+  ] (box) {Magnolia\\ID~106};
+  \foreach \anc/\sym in {north west/none, north east/v, south west/h, south east/c} {%
+    \node[inner sep=0pt, anchor=\anc] at (box.\anc) {%
+      \cantonesefloraornament[width=1.6cm, symmetry=\sym]{106}};%
+  }
+\end{tikzpicture}
+\end{center}
+
+\section{Section divider (105)}
+
+\begin{center}
+\begin{tikzpicture}
+  \draw[Maroon, line width=0.4pt] (0,0) -- (0.85\textwidth,0);
+  \node[inner sep=0pt] at (0.425\textwidth,0) {%
+    \cantonesefloraornament[width=1.6cm]{105}};
+\end{tikzpicture}
 \end{center}
 
 \section{Sinoglyph prototype}
-
-Procedural borders from character geometry (research preview):
 
 \begin{center}
 \sinoglyphborder[repeat=8, color=Maroon]{水}

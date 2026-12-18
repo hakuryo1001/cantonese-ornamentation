@@ -21,8 +21,7 @@
   symmetry=none,
 }
 
-% All ornament IDs currently in generic/cantonese/
-\newcommand{\cantoneseornamentids}{101,102,103,104,105,106}
+\input{cantonese-pgfornament/latex/cantonese-ids.tex}
 
 \newcommand{\cantonesefloraplate}[3][2.2cm]{%
   \begin{minipage}[t]{3.4cm}
@@ -73,6 +72,34 @@
 \end{tikzpicture}%
 \space\space\space\space}
 \end{newfamily}}
+
+\newcommand{\cantonesefloraornamentviewall}{%
+  \edef\cantonese@viewlist{\cantoneseornamentids}%
+  \expandafter\cantonesefloraornamentview\expandafter{\cantonese@viewlist}}
+
+\newcommand{\cantonesepgfplatesall}[1][2.2cm]{%
+  \begingroup
+  \edef\cantonese@list{\cantoneseornamentids}%
+  \begin{center}
+  \foreach \n [count=\i] in \cantonese@list {%
+    \cantonesepgfplate[#1]{\n}{}%
+    \pgfmathtruncatemacro{\cantonese@col}{mod(\i,3)}%
+    \ifnum\cantonese@col=0 \par\vspace{0.6em}\else\hfill\fi
+  }%
+  \end{center}
+  \endgroup}
+
+\newcommand{\cantonesefloraplatesall}[1][1.9cm]{%
+  \begingroup
+  \edef\cantonese@list{\cantoneseornamentids}%
+  \begin{center}
+  \foreach \n [count=\i] in \cantonese@list {%
+    \cantonesefloraplate[#1]{\n}{}%
+    \pgfmathtruncatemacro{\cantonese@col}{mod(\i,3)}%
+    \ifnum\cantonese@col=0 \par\vspace{0.6em}\else\hfill\fi
+  }%
+  \end{center}
+  \endgroup}
 \makeatother
 
 \endinput

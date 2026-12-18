@@ -1,0 +1,98 @@
+% cantoornament-lingnan.tex — 滿洲窗 lattice, 回紋 fret, 鑊耳 gable
+
+% Regular octagon sitting in a square of side #1, lower-left at origin.
+\newcommand{\canto@octagoncell}[1]{%
+  \pgfmathsetmacro{\cg@oc}{#1/2}%
+  \pgfmathsetmacro{\cg@or}{#1/(2*cos(22.5))}%
+  \cg@rect{#1}{#1}%
+  \cg@regpoly[shift={(\cg@oc,\cg@oc)}]{8}{\cg@or}{22.5}%
+}
+
+% 4  lattice-corner: L of squares and octagons, vertex at (0,100)
+\newcommand{\canto@draw@lattice@corner}{%
+  \foreach \cg@i in {0,1,2,3} {%
+    \begin{scope}[shift={(4+22*\cg@i,74)}]
+      \canto@octagoncell{20}%
+    \end{scope}
+  }%
+  \foreach \cg@i in {0,1,2} {%
+    \begin{scope}[shift={(4,52-22*\cg@i)}]
+      \canto@octagoncell{20}%
+    \end{scope}
+  }%
+  \cg@fillrect[shift={(4,74)}, fill=\canto@accent]{20}{20}%
+  \cg@regpoly[shift={(14,84)}]{8}{9.2}{22.5}%
+}
+
+% 5  fret-corner: 回紋 spiral of right angles
+\newcommand{\canto@draw@fret@corner}{%
+  \cg@seg{8}{92}{92}{92}%
+  \cg@seg{8}{92}{8}{8}%
+  \cg@seg{16}{84}{84}{84}%
+  \cg@seg{16}{84}{16}{16}%
+  \cg@seg{24}{76}{76}{76}%
+  \cg@seg{24}{76}{24}{24}%
+  \cg@seg{32}{68}{68}{68}%
+  \cg@seg{32}{68}{32}{32}%
+  \cg@seg{40}{60}{60}{60}%
+  \cg@seg{40}{60}{40}{40}%
+  \cg@seg{48}{52}{52}{52}%
+  \cg@fillrect[shift={(48,48)}, fill=\canto@accent]{8}{8}%
+}
+
+% 12  fret-edge  period 32
+\newcommand{\canto@draw@fret@edge}{%
+  \cg@seg{0}{18}{32}{18}%
+  \cg@seg{0}{2}{32}{2}%
+  \cg@seg{4}{18}{4}{6}%
+  \cg@seg{4}{6}{14}{6}%
+  \cg@seg{14}{6}{14}{14}%
+  \cg@seg{14}{14}{8}{14}%
+  \cg@seg{18}{2}{18}{14}%
+  \cg@seg{18}{14}{28}{14}%
+  \cg@seg{28}{14}{28}{6}%
+  \cg@seg{28}{6}{22}{6}%
+}
+
+% 15  lattice-edge  period 40
+\newcommand{\canto@draw@lattice@edge}{%
+  \begin{scope}[shift={(2,2)}]
+    \canto@octagoncell{16}%
+  \end{scope}
+  \begin{scope}[shift={(22,2)}]
+    \canto@octagoncell{16}%
+  \end{scope}
+  \cg@seg{0}{20}{40}{20}%
+  \cg@seg{0}{0}{40}{0}%
+}
+
+% 34  lattice-medallion: octagonal 滿洲窗
+\newcommand{\canto@draw@lattice@medallion}{%
+  \begin{scope}[shift={(50,50)}]
+    \cg@regpoly{8}{44}{22.5}%
+    \cg@regpoly{8}{32}{22.5}%
+    \cg@regpoly{8}{18}{22.5}%
+    \cg@regpoly{4}{12}{45}%
+    \foreach \cg@s in {0,...,7} {%
+      \draw (0,0) -- ({\cg@s*45+22.5}:44);%
+    }%
+    \cg@fillcircle[fill=\canto@accent]{5}%
+    \cg@circle{5}%
+    \ifcanto@construction
+      \draw[canto@guide] (0,0) circle[radius=44];%
+    \fi
+  \end{scope}
+}
+
+% 37  wok-ear gable: arcs over a rectangle
+\newcommand{\canto@draw@wokear}{%
+  \cg@rect[shift={(18,16)}]{64}{32}%
+  \cg@arc[shift={(18,48)}]{16}{90}{270}%
+  \cg@arc[shift={(82,48)}]{16}{-90}{90}%
+  \cg@arc[shift={(18,48)}]{10}{90}{270}%
+  \cg@arc[shift={(82,48)}]{10}{-90}{90}%
+  \cg@seg{18}{64}{82}{64}%
+  \cg@seg{18}{32}{82}{32}%
+  \cg@fillregpoly[shift={(50,30)}, fill=\canto@accent]{4}{7}{45}%
+  \cg@regpoly[shift={(50,30)}]{4}{7}{45}%
+}

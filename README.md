@@ -1,57 +1,66 @@
 # Cantonese Ornamentation
 
-LaTeX catalog showcasing the **cantonese** ornament family from
-[`cantonese-pgfornament/`](cantonese-pgfornament/) — a pgfornament-compatible
-package of original Cantonese decorative motifs.
+LaTeX catalog showcasing three ornament libraries:
 
-## Build
+- **pgfhan** — 78 Chinese traditional motifs from upstream pgfornament
+- **cantonese** — traced Cantonese motifs from [`cantonese-pgfornament/`](cantonese-pgfornament/)
+- **cantoornament** — geometric Cantonese motifs from [`cantoornament/`](cantoornament/), usable in any LaTeX document
 
-Requires XeLaTeX, TikZ, and initialized git submodules (for the shared
-preamble fonts/styles):
+SVG → PGF conversion lives in the sibling repo [`canto-pfg-generator`](../canto-pfg-generator/).
+
+## Build catalog
+
+Requires XeLaTeX, TikZ, and initialized git submodules:
 
 ```shell
 git submodule update --init --recursive
-make
-```
-
-Or manually:
-
-```shell
-export TEXINPUTS="cantonese-pgfornament/latex//:cantonese-pgfornament/generic/cantonese//:$TEXINPUTS"
 xelatex -output-directory=out cantonese-ornamentation.tex
 xelatex -output-directory=out cantonese-ornamentation.tex
 ```
 
 Output: `out/cantonese-ornamentation.pdf`
 
-## Package usage
+## Asset pipeline (SVG → PGF)
 
-```latex
-\usepackage{cantoneseornament}
-\cantoneseornament[width=2cm, color=Maroon]{1}
-\cantoneseframe[corner=1, edge=16, width=8cm]{Content}
-\cantonesedivider{77}
-```
-
-Regenerate all 100 ornaments from SVG sources:
+Design and convert ornaments in `canto-pfg-generator/`, then copy manually:
 
 ```shell
-make ornaments
+# In canto-pfg-generator/
+python tools/build.py --id 12
+
+# Copy into LaTeX package
+cp generated/cantonese/*.pgf ../cantonese-ornamentation/cantonese-pgfornament/generic/cantonese/
+cp generated/cantonese/*.dim.json ../cantonese-ornamentation/cantonese-pgfornament/generic/cantonese/
+
+# Regenerate dimension table
+cd ../cantonese-ornamentation/cantonese-pgfornament
+python3 tools/gen-library.py
 ```
 
 ## Layout
 
 | Path | Purpose |
 |------|---------|
-| `cantonese-ornamentation.tex` | Catalog root document |
-| `preamble/pgfornament.tex` | cantoneseornament + `\ornamentview` grid macro |
-| `sections/` | Cantonese ornament groupings by taxonomy |
-| `cantonese-pgfornament/` | Cantonese ornament package (engine + artwork) |
+| `cantonese-ornamentation.tex` | Catalog root (pgfhan + cantonese) |
+| `preamble/pgfornament.tex` | Package setup + catalog grid macros |
+| `sections/` | Ornament groupings |
+| `cantonese-pgfornament/` | LaTeX runtime package (copied `.pgf` assets) |
+| `cantoornament/` | Public geometric ornament package (circles, polygons, no traces) |
 
-## Upstream reference
+## Package usage
 
-The placement engine is based on vendored pgfornament v1.3. Full upstream manual:
+```latex
+\usepackage[object=pgfhan]{pgfornament}
+\usepackage{cantoneseornament}
+\cantoneseornament[width=2cm, color=Maroon]{1}
+```
 
-```shell
-cd cantonese-pgfornament/doc && lualatex ornaments.tex
+## Geometric package
+
+[`cantoornament/`](cantoornament/) needs only TikZ. See its README for the id table.
+
+```latex
+\usepackage{cantoornament}
+\cantoornament[width=2cm]{kapok}
+\cantoframe[corner=2, edge=11, width=8cm, height=4cm]{Text}
 ```

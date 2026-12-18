@@ -1,0 +1,245 @@
+% cantoornament-layout.tex — frames, tiled borders, dividers, page corners
+
+\RequirePackage{eso-pic}
+
+\newdimen\canto@xa
+\newdimen\canto@xb
+\newdimen\canto@ya
+\newdimen\canto@yb
+
+% ---- frame keys -------------------------------------------------------------
+
+\def\cantoframe@corner{1}
+\def\cantoframe@edge{12}
+\def\cantoframe@width{8cm}
+\def\cantoframe@height{5cm}
+\def\cantoframe@color{cantoinkmain}
+\def\cantoframe@accent{cantoaccent}
+\def\cantoframe@cornersize{1.7cm}
+\def\cantoframe@edgesize{0.62cm}
+\def\cantoframe@fill{}
+
+\pgfkeys{
+  /cantoframe/.cd,
+  corner/.store in=\cantoframe@corner,
+  edge/.store in=\cantoframe@edge,
+  width/.store in=\cantoframe@width,
+  height/.store in=\cantoframe@height,
+  color/.store in=\cantoframe@color,
+  accent/.store in=\cantoframe@accent,
+  corner size/.store in=\cantoframe@cornersize,
+  edge size/.store in=\cantoframe@edgesize,
+  fill/.store in=\cantoframe@fill,
+}
+
+% Tile an edge motif along a horizontal run.
+% #1 = id, #2 = start x (pt), #3 = y (pt), #4 = length (pt), #5 = tile height (pt)
+\newcommand{\canto@tileh}[5]{%
+  \canto@resolve{#1}%
+  \edef\canto@tileid{\canto@id}%
+  \pgfmathtruncatemacro{\canto@n}{%
+    max(1, round((#4)/((#5)*\csname canto@w@\canto@tileid\endcsname/%
+      \csname canto@h@\canto@tileid\endcsname)))}%
+  \pgfmathsetmacro{\canto@tw}{(#4)/\canto@n}%
+  \foreach \canto@i in {0,...,\canto@n} {%
+    \ifnum\canto@i<\canto@n
+      \node[inner sep=0pt, anchor=south west]
+        at ({(#2)+\canto@i*\canto@tw}, {#3}) {%
+          \cantoornament[width=\canto@tw pt, color=\cantoframe@color,
+            accent=\cantoframe@accent]{\canto@tileid}};%
+    \fi
+  }%
+}
+
+% Tile an edge motif along a vertical run (rotated).
+\newcommand{\canto@tilev}[5]{%
+  \canto@resolve{#1}%
+  \edef\canto@tileid{\canto@id}%
+  \pgfmathtruncatemacro{\canto@n}{%
+    max(1, round((#4)/((#5)*\csname canto@w@\canto@tileid\endcsname/%
+      \csname canto@h@\canto@tileid\endcsname)))}%
+  \pgfmathsetmacro{\canto@tw}{(#4)/\canto@n}%
+  \foreach \canto@i in {0,...,\canto@n} {%
+    \ifnum\canto@i<\canto@n
+      % rotate=90 around the south-west corner sends the tile's thickness
+      % to the left of #2 and its length upward.
+      \node[inner sep=0pt, anchor=south west, rotate=90]
+        at ({#2}, {(#3)+\canto@i*\canto@tw}) {%
+          \cantoornament[width=\canto@tw pt, color=\cantoframe@color,
+            accent=\cantoframe@accent]{\canto@tileid}};%
+    \fi
+  }%
+}
+
+\newcommand{\cantoframe}[2][]{%
+  \begingroup
+  \pgfkeys{/cantoframe/.cd, #1}%
+  \begin{tikzpicture}
+    \node[
+      minimum width=\cantoframe@width,
+      minimum height=\cantoframe@height,
+      inner sep=0.7em,
+      align=center
+    ] (cantobox) {#2};
+    \ifx\cantoframe@fill\@empty\else
+      \begin{scope}[on background layer]
+        \fill[\cantoframe@fill]
+          (cantobox.south west) rectangle (cantobox.north east);
+      \end{scope}
+    \fi
+    % Corners: NW motif is the master; the other three are symmetries.
+    \node[inner sep=0pt, anchor=north west] at (cantobox.north west) {%
+      \cantoornament[width=\cantoframe@cornersize, color=\cantoframe@color,
+        accent=\cantoframe@accent]{\cantoframe@corner}};
+    \node[inner sep=0pt, anchor=north east] at (cantobox.north east) {%
+      \cantoornament[width=\cantoframe@cornersize, color=\cantoframe@color,
+        accent=\cantoframe@accent, symmetry=v]{\cantoframe@corner}};
+    \node[inner sep=0pt, anchor=south west] at (cantobox.south west) {%
+      \cantoornament[width=\cantoframe@cornersize, color=\cantoframe@color,
+        accent=\cantoframe@accent, symmetry=h]{\cantoframe@corner}};
+    \node[inner sep=0pt, anchor=south east] at (cantobox.south east) {%
+      \cantoornament[width=\cantoframe@cornersize, color=\cantoframe@color,
+        accent=\cantoframe@accent, symmetry=c]{\cantoframe@corner}};
+    % Edge runs between the corner ornaments.
+    \pgfextractx{\canto@xa}{\pgfpointanchor{cantobox}{north west}}%
+    \pgfextractx{\canto@xb}{\pgfpointanchor{cantobox}{north east}}%
+    \pgfextracty{\canto@ya}{\pgfpointanchor{cantobox}{south west}}%
+    \pgfextracty{\canto@yb}{\pgfpointanchor{cantobox}{north west}}%
+    \pgfmathsetmacro{\canto@cs}{\cantoframe@cornersize}%
+    \pgfmathsetmacro{\canto@es}{\cantoframe@edgesize}%
+    \pgfmathsetlengthmacro{\canto@runw}{\cantoframe@width - 2*\cantoframe@cornersize}%
+    \pgfmathsetlengthmacro{\canto@runh}{\cantoframe@height - 2*\cantoframe@cornersize}%
+    % Convert run lengths to pt numbers for the tile macros.
+    \pgfmathsetmacro{\canto@runwpt}{\canto@runw}%
+    \pgfmathsetmacro{\canto@runhpt}{\canto@runh}%
+    \canto@tileh{\cantoframe@edge}%
+      {\canto@xa + \canto@cs}{\canto@yb - \canto@es}{\canto@runwpt}{\canto@es}%
+    \canto@tileh{\cantoframe@edge}%
+      {\canto@xa + \canto@cs}{\canto@ya}{\canto@runwpt}{\canto@es}%
+    % Vertical tiles grow leftward from their anchor, so the left run
+    % starts one edge-thickness in from the box, and the right run starts
+    % on the box edge.
+    \canto@tilev{\cantoframe@edge}%
+      {\canto@xa + \canto@es}{\canto@ya + \canto@cs}{\canto@runhpt}{\canto@es}%
+    \canto@tilev{\cantoframe@edge}%
+      {\canto@xb}{\canto@ya + \canto@cs}{\canto@runhpt}{\canto@es}%
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% \cantoborder{nodeA}{nodeB}{side}{edge-id}
+% side is north, south, east, or west. The two nodes supply the run.
+% Call inside a tikzpicture. Thickness follows the edge motif's natural aspect.
+\newcommand{\cantoborder}[4]{%
+  \pgfextractx{\canto@xa}{\pgfpointanchor{#1}{west}}%
+  \pgfextractx{\canto@xb}{\pgfpointanchor{#2}{east}}%
+  \pgfextracty{\canto@ya}{\pgfpointanchor{#1}{south}}%
+  \pgfextracty{\canto@yb}{\pgfpointanchor{#1}{north}}%
+  \canto@resolve{#4}%
+  \pgfmathsetmacro{\canto@bthick}{%
+    (\canto@yb-\canto@ya)*\csname canto@h@\canto@id\endcsname/%
+    \csname canto@w@\canto@id\endcsname}%
+  \def\canto@side{#3}%
+  \def\canto@north{north}\def\canto@south{south}%
+  \def\canto@east{east}\def\canto@west{west}%
+  \ifx\canto@side\canto@north
+    \pgfmathsetmacro{\canto@run}{\canto@xb-\canto@xa}%
+    \canto@tileh{#4}{\canto@xa}{\canto@yb}{\canto@run}{\canto@bthick}%
+  \fi
+  \ifx\canto@side\canto@south
+    \pgfmathsetmacro{\canto@run}{\canto@xb-\canto@xa}%
+    \pgfmathsetmacro{\canto@by}{\canto@ya-\canto@bthick}%
+    \canto@tileh{#4}{\canto@xa}{\canto@by}{\canto@run}{\canto@bthick}%
+  \fi
+  \ifx\canto@side\canto@west
+    \pgfmathsetmacro{\canto@run}{\canto@yb-\canto@ya}%
+    \pgfmathsetmacro{\canto@bx}{\canto@xa-\canto@bthick}%
+    \canto@tilev{#4}{\canto@bx}{\canto@ya}{\canto@run}{\canto@bthick}%
+  \fi
+  \ifx\canto@side\canto@east
+    \pgfmathsetmacro{\canto@run}{\canto@yb-\canto@ya}%
+    \canto@tilev{#4}{\canto@xb}{\canto@ya}{\canto@run}{\canto@bthick}%
+  \fi
+}
+
+% A more useful border that tiles inside the current tikzpicture.
+% Call as \cantoborderin{node}{north}{edge-id}{thickness}
+\newcommand{\cantoborderin}[4]{%
+  \pgfextractx{\canto@xa}{\pgfpointanchor{#1}{south west}}%
+  \pgfextractx{\canto@xb}{\pgfpointanchor{#1}{south east}}%
+  \pgfextracty{\canto@ya}{\pgfpointanchor{#1}{south west}}%
+  \pgfextracty{\canto@yb}{\pgfpointanchor{#1}{north west}}%
+  \pgfmathsetmacro{\canto@bw}{\canto@xb-\canto@xa}%
+  \pgfmathsetmacro{\canto@bh}{\canto@yb-\canto@ya}%
+  \def\canto@side{#2}%
+  \def\canto@north{north}\def\canto@south{south}%
+  \def\canto@east{east}\def\canto@west{west}%
+  \ifx\canto@side\canto@north
+    \canto@tileh{#3}{\canto@xa}{\canto@yb-#4}{\canto@bw}{#4}%
+  \fi
+  \ifx\canto@side\canto@south
+    \canto@tileh{#3}{\canto@xa}{\canto@ya}{\canto@bw}{#4}%
+  \fi
+  \ifx\canto@side\canto@west
+    \canto@tilev{#3}{\canto@xa}{\canto@ya}{\canto@bh}{#4}%
+  \fi
+  \ifx\canto@side\canto@east
+    \canto@tilev{#3}{\canto@xb-#4}{\canto@ya}{\canto@bh}{#4}%
+  \fi
+}
+
+\newcommand{\cantodivider}[2][]{%
+  \begingroup
+  \def\canto@divwidth{\linewidth}%
+  \pgfkeys{/cantoornament/.cd, width/.code={\def\canto@divwidth{##1}}, #1}%
+  \cantoornament[width=\canto@divwidth, #1]{#2}%
+  \endgroup
+}
+
+\newcommand{\cantofleuron}[2][]{%
+  \cantoornament[width=0.85em, #1]{#2}%
+}
+
+% Page corners. Optional keys are passed to \cantoornament.
+\newcommand{\cantopagecorners}[2][]{%
+  \AddToShipoutPictureBG{%
+    \AtPageLowerLeft{%
+      \hspace{1cm}\raisebox{1cm}{%
+        \cantoornament[width=1.4cm, symmetry=h, #1]{#2}}%
+    }%
+    \AtPageUpperLeft{%
+      \hspace{1cm}\raisebox{-1cm-\height}{%
+        \cantoornament[width=1.4cm, #1]{#2}}%
+    }%
+    \AtPageLowerLeft{%
+      \hspace{\paperwidth-1cm-1.4cm}\raisebox{1cm}{%
+        \cantoornament[width=1.4cm, symmetry=c, #1]{#2}}%
+    }%
+    \AtPageUpperLeft{%
+      \hspace{\paperwidth-1cm-1.4cm}\raisebox{-1cm-\height}{%
+        \cantoornament[width=1.4cm, symmetry=v, #1]{#2}}%
+    }%
+  }%
+}
+
+% Presets
+\newcommand{\cantoframepreset}[1]{%
+  \def\canto@pre{#1}%
+  \def\canto@pb{banyan}\def\canto@pk{kapok}\def\canto@pl{lingnan}%
+  \def\canto@ph{harbour}\def\canto@pm{merchant}%
+  \ifx\canto@pre\canto@pb
+    \pgfkeys{/cantoframe/.cd, corner=1, edge=10}%
+  \fi
+  \ifx\canto@pre\canto@pk
+    \pgfkeys{/cantoframe/.cd, corner=2, edge=11}%
+  \fi
+  \ifx\canto@pre\canto@pl
+    \pgfkeys{/cantoframe/.cd, corner=4, edge=15}%
+  \fi
+  \ifx\canto@pre\canto@ph
+    \pgfkeys{/cantoframe/.cd, corner=6, edge=13}%
+  \fi
+  \ifx\canto@pre\canto@pm
+    \pgfkeys{/cantoframe/.cd, corner=5, edge=14}%
+  \fi
+}
